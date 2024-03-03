@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'Design/app_colors.dart';
 import 'Design/carousel_composant.dart';
+import 'Design/carousel_event.dart';
 import 'favorites.dart';
 
 class AccueilScreen extends StatefulWidget { // page d'accueil
@@ -94,10 +95,12 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                     
                                     if (eventData != null) {
                                       
-                                      return CarouselComposant(
+                                      return CarouselEvent(
                             
                                         name: eventData['title'],
                                         image: 'assets/images/image_test.jpg', // remplacer par eventData['images'],
+                                        id: eventId,
+                                        isFavorite: true,
                                         onTap: () {
                                           // Gérer l'action lorsque l'utilisateur appuie sur un événement favori
                                           print('Vous avez appuyé sur ${eventData['title']}');
