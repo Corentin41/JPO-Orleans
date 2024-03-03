@@ -37,6 +37,7 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
             
             Text( // Titre du composant
               name.length > 30 ? '${name.substring(0, 30)}...' : name, // garde que les 20 premiers caractères du nom du composant
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 14.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
             ),
           ],

@@ -42,7 +42,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
           
               // 2e enfant : Container avec le carousel des favoris
               Container(
-                padding: const EdgeInsets.symmetric(vertical: 20.0),
+                padding: const EdgeInsets.symmetric(vertical: 5.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -82,7 +82,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
           
                           // Sinon, construire le carousel des favoris en utilisant les ID récupérés
                           return SizedBox(
-                            height: 150,
+                            height: 200,
                             child: ListView.builder(
                                 
                                 scrollDirection: Axis.horizontal,
@@ -105,6 +105,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                             
                                         name: eventData['title'],
                                         image: 'assets/images/image_test.jpg', // remplacer par eventData['images'],
+                                        date : eventData['time'][0]['from'],
                                         id: eventId,
                                         isFavorite: true, // L'événement est en favoris
                                         onTap: () {
@@ -141,7 +142,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
               // 3e enfant : le carousel des composants
               // On vérifie si les données sont chargées et ne sont pa null avant d'afficher le carousel
               widget.jsonData['composantes'] != null && widget.jsonData['composantes'].isNotEmpty ? Container(
-                padding: const EdgeInsets.symmetric(vertical: 20.0),
+                padding: const EdgeInsets.symmetric(vertical: 5.0),
                 
                 child: Column( // Contient le titre et le carousel
                   crossAxisAlignment: CrossAxisAlignment.start, // Aligner les enfants à gauche
@@ -157,7 +158,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                     const SizedBox(height: 10.0), // Sepateur entre le titre et le carousel
                     
                     SizedBox( // Conteneur du carousel
-                      height: 140,
+                      height: 150,
                       child: ListView.builder( // Création du carousel
           
                         scrollDirection: Axis.horizontal, // Defilement horizontal
