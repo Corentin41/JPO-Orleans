@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 
-class LoadJson{
+class LoadJson{ // Classe pour charger les données du JSON
 
   // Charger les données du JSON
   Future<void> loadJsonAsset() async {

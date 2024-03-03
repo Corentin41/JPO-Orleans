@@ -6,14 +6,14 @@ import 'package:flutter/services.dart';
 import 'Models/composante.dart';
 import 'Models/batiment.dart';
 
-class RechercheScreen extends StatefulWidget {
-  const RechercheScreen({super.key});
+class AccueilScreen extends StatefulWidget { // page d'accueil
+  const AccueilScreen({super.key});
 
   @override
-  _RechercheScreenState createState() => _RechercheScreenState();
+  _AccueilScreenState createState() => _AccueilScreenState();
 }
 
-class _RechercheScreenState extends State<RechercheScreen> {
+class _AccueilScreenState extends State<AccueilScreen> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
