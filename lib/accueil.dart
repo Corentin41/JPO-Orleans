@@ -29,9 +29,9 @@ class _AccueilScreenState extends State<AccueilScreen> {
             // Les enfants qui composent la page d'accueil
             children: <Widget>[
           
-              // Container avec le logo de l'université
+              // 1er enfant : Container avec le logo de l'université
               Container(
-                height: 130,
+                height: 140,
                 width: double.maxFinite, // Prend toute la largeur de l'écran
                 padding: const EdgeInsets.all(8.0),
                 margin:
@@ -40,7 +40,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
               ),
           
           
-              // Container avec le carousel des favoris
+              // 2e enfant : Container avec le carousel des favoris
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 20.0),
                 child: Column(
@@ -61,16 +61,18 @@ class _AccueilScreenState extends State<AccueilScreen> {
                       builder: (context, snapshot) {
           
                         if (snapshot.connectionState == ConnectionState.waiting) {
-                          // Afficher un indicateur de chargement si les favoris sont en cours de chargement
+                          // Afficher un cercle de chargement si les favoris sont en cours de chargement
                           return const CircularProgressIndicator();
-                        } 
+                        }
+
                         else if (snapshot.hasError) {
-                          // Gérer les erreurs éventuelles
+                          // Gérer les erreurs possibles
                           print('Erreur: ${snapshot.error}');
-                        } 
+                        }
+
                         else {
           
-                          // Si aucun favori n'est trouvé, afficher un message approprié
+                          // Si aucun favori n'est trouvé, l'afficher
                           if (snapshot.data?.isEmpty ?? true) {
                             return const Padding(
                               padding: EdgeInsets.all(20.0), 
@@ -86,11 +88,15 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                 scrollDirection: Axis.horizontal,
                                 itemCount: snapshot.data!.length,
                                 itemBuilder: (context, index) {
+
                                   // Trouver l'événement correspondant à l'ID dans jsonData
+                                  // Il faut convertir l'ID en int
                                   final eventId = int.tryParse(snapshot.data?[index] ?? '');
                             
+                                  // Verifier si l'ID est valide et si l'événement existe dans les données
                                   if (eventId != null && widget.jsonData['evenements'] != null) {
                                   
+                                    // Récupérer les données de l'événement correspondant à l'ID
                                     final eventData = widget.jsonData['evenements'].firstWhere((event) => event['id'] == eventId, orElse: () => null);
                                     
                                     if (eventData != null) {
@@ -100,7 +106,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                         name: eventData['title'],
                                         image: 'assets/images/image_test.jpg', // remplacer par eventData['images'],
                                         id: eventId,
-                                        isFavorite: true,
+                                        isFavorite: true, // L'événement est en favoris
                                         onTap: () {
                                           // Gérer l'action lorsque l'utilisateur appuie sur un événement favori
                                           print('Vous avez appuyé sur ${eventData['title']}');
@@ -117,13 +123,13 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                     return Text('Événement introuvable pour l\'ID: $eventId');
                                   }
                             
-                                  return const SizedBox.shrink();
+                                  return const SizedBox.shrink(); // Retourner un widget vide si aucune donnée n'est trouvée
                                 },
                             
                               ),
                           );
                         }
-                        return const SizedBox.shrink();
+                        return const SizedBox.shrink(); // Retourner un widget vide si aucune donnée n'est trouvée
                       },
                     ),
           
@@ -132,8 +138,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
               ),
           
           
-          
-              // Premier enfant : le carousel des composants
+              // 3e enfant : le carousel des composants
               // On vérifie si les données sont chargées et ne sont pa null avant d'afficher le carousel
               widget.jsonData['composantes'] != null && widget.jsonData['composantes'].isNotEmpty ? Container(
                 padding: const EdgeInsets.symmetric(vertical: 20.0),
@@ -152,7 +157,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                     const SizedBox(height: 10.0), // Sepateur entre le titre et le carousel
                     
                     SizedBox( // Conteneur du carousel
-                      height: 150,
+                      height: 140,
                       child: ListView.builder( // Création du carousel
           
                         scrollDirection: Axis.horizontal, // Defilement horizontal
@@ -180,7 +185,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
               ),
           
           
-              // Deuxieme enfant : la SearchBar
+              // 4e enfant : la SearchBar
               Container(
                 height: 50,
                 width: double.maxFinite,

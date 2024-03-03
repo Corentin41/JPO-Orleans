@@ -43,20 +43,20 @@ class CarouselEvent extends StatelessWidget {
                 const SizedBox(height: 10.0),
 
                 Text(
-                  name,
+                  name.length > 30 ? '${name.substring(0, 30)}...' : name, // garde que les 20 premiers caractères du nom de l'événement
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 14.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
                 ),
               ],
             ),
-            if (isFavorite)
-              Positioned(
+            if (isFavorite) // Si l'événement est en favoris
+              Positioned( // Bouton pour enlever l'événement des favoris
                 top: 0,
                 right: 20,
                 child: IconButton(
                   icon: const Icon(Icons.favorite, color: AppColors.bleuOrleans),
                   onPressed: () { 
-                    Favorites.removeFromFavorites(id.toString());
+                    Favorites.removeFromFavorites(id.toString()); // Enlever l'événement des favoris
                   },
                 ),
               ),
