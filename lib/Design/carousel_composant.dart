@@ -17,7 +17,8 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
     return GestureDetector( // Detecte les actions sur ses enfants
       onTap: () => onTap(),
       child: Container(
-        width: 150.0,
+        width: 150,
+        constraints: const BoxConstraints(minHeight: 150.0),
         margin: const EdgeInsets.symmetric(horizontal: 10.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -36,6 +37,7 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
             
             Text( // Titre du composant
               name,
+              textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 14.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
             ),
           ],

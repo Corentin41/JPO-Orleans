@@ -1,7 +1,8 @@
-import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:flutter/material.dart';
 
+import 'Design/app_colors.dart';
 import 'Design/carousel_composant.dart';
+import 'favorites.dart';
 
 class AccueilScreen extends StatefulWidget { // page d'accueil
   final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
@@ -19,112 +20,204 @@ class _AccueilScreenState extends State<AccueilScreen> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        body: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-          // Les enfants qui composent la page d'accueil
-          children: <Widget>[
-
-            // Container avec le logo de l'université
-            Container(
-              height: 130,
-              width: double.maxFinite, // Prend toute la largeur de l'écran
-              padding: const EdgeInsets.all(8.0),
-              margin:
-                  const EdgeInsets.only(left: 10.0, right: 10.0, top: 20.0),
-              child: Image.asset('assets/images/logo_univ_orleans.png'),
-            ),
-
-            // TODO: Ajouter le carousel des favoris ici
-
-            // Premier enfant : le carousel des composants
-            // On vérifie si les données sont chargées et ne sont pa null avant d'afficher le carousel
-            widget.jsonData['composantes'] != null && widget.jsonData['composantes'].isNotEmpty ? Container(
-              padding: const EdgeInsets.symmetric(vertical: 20.0),
-              
-              child: Column( // Contient le titre et le carousel
-                crossAxisAlignment: CrossAxisAlignment.start, // Aligner les enfants à gauche
-                children: [
-                  Container( // Titre
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: const Text(
-                      'Les composantes',
-                      style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
-                    ),
-                  ),
-              
-                  const SizedBox(height: 10.0), // Sepateur entre le titre et le carousel
-                  
-                  SizedBox( // Conteneur du carousel
-                    height: 200,
-                    child: ListView.builder( // Création du carousel
-
-                      scrollDirection: Axis.horizontal, // Defilement horizontal
-                      itemCount: widget.jsonData['composantes'].length, // Nombre d'itemps du carousel
-                      itemBuilder: (context, index) {
-                         // Constructeur des items du carousel
-                        return CarouselComposant( // Appel de la classe CarouselComposant
-                          name: widget.jsonData['composantes'][index]['shortName'], // recupere le nom du composant directement du Json
-                          image: 'assets/images/image_test.jpg', // remplacer par composantes[index]['pictures']
-                          onTap: () {
-                            // Modifier pour afficher la page de la composante
-                            print('Vous avez appuyé sur ${widget.jsonData['composantes'][index]['shortName']}');
-                          },
-                        );
-
-                      },
-
-                    ),
-                  ),
-
-                ],
+        body: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          
+            // Les enfants qui composent la page d'accueil
+            children: <Widget>[
+          
+              // Container avec le logo de l'université
+              Container(
+                height: 130,
+                width: double.maxFinite, // Prend toute la largeur de l'écran
+                padding: const EdgeInsets.all(8.0),
+                margin:
+                    const EdgeInsets.only(left: 10.0, right: 10.0, top: 20.0),
+                child: Image.asset('assets/images/logo_univ_orleans.png'),
               ),
-            ) : const Center( // Afficher un cercle de chargement si les données ne sont pas encore chargées
-              child: CircularProgressIndicator()
-            ),
-
-
-            // Deuxieme enfant : la SearchBar
-            Container(
-              height: 50,
-              width: double.maxFinite,
-              padding: const EdgeInsets.all(8.0),
-              margin:
-                  const EdgeInsets.only(left: 10.0, right: 10.0, bottom: 20.0),
-              child: SearchAnchor(
-                builder: (BuildContext context, SearchController controller) {
-                  return SearchBar(
-                    hintText: "Rechercher...",
-                    controller: controller,
-                    padding: const MaterialStatePropertyAll<EdgeInsets>(
-                        EdgeInsets.symmetric(horizontal: 16.0)),
-                    onTap: () {
-                      controller.openView();
-                    },
-                    onChanged: (_) {
-                      controller.openView();
-                    },
-                    leading: const Icon(Icons.search),
-                  );
-                },
-                suggestionsBuilder:
-                    (BuildContext context, SearchController controller) {
-                  return List<ListTile>.generate(5, (int index) {
-                    final String item = 'item $index';
-                    return ListTile(
-                      title: Text(item),
+          
+          
+              // Container avec le carousel des favoris
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 20.0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: const Text(
+                        'Mes événements favoris',
+                        style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
+                      ),
+                    ),
+          
+                    const SizedBox(height: 10.0),
+          
+                    FutureBuilder<List<String>>(
+                      future: Favorites.getFavorites(), // Récupérer les favoris depuis SharedPreferences
+                      builder: (context, snapshot) {
+          
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          // Afficher un indicateur de chargement si les favoris sont en cours de chargement
+                          return const CircularProgressIndicator();
+                        } 
+                        else if (snapshot.hasError) {
+                          // Gérer les erreurs éventuelles
+                          print('Erreur: ${snapshot.error}');
+                        } 
+                        else {
+          
+                          // Si aucun favori n'est trouvé, afficher un message approprié
+                          if (snapshot.data?.isEmpty ?? true) {
+                            return const Padding(
+                              padding: EdgeInsets.all(20.0), 
+                              child: Text('Aucun événement favori')
+                            );
+                          }
+          
+                          // Sinon, construire le carousel des favoris en utilisant les ID récupérés
+                          return SizedBox(
+                            height: 150,
+                            child: ListView.builder(
+                                
+                                scrollDirection: Axis.horizontal,
+                                itemCount: snapshot.data!.length,
+                                itemBuilder: (context, index) {
+                                  // Trouver l'événement correspondant à l'ID dans jsonData
+                                  final eventId = int.tryParse(snapshot.data?[index] ?? '');
+                            
+                                  if (eventId != null && widget.jsonData['evenements'] != null) {
+                                  
+                                    final eventData = widget.jsonData['evenements'].firstWhere((event) => event['id'] == eventId, orElse: () => null);
+                                    
+                                    if (eventData != null) {
+                                      
+                                      return CarouselComposant(
+                            
+                                        name: eventData['title'],
+                                        image: 'assets/images/image_test.jpg', // remplacer par eventData['images'],
+                                        onTap: () {
+                                          // Gérer l'action lorsque l'utilisateur appuie sur un événement favori
+                                          print('Vous avez appuyé sur ${eventData['title']}');
+                                        },
+                            
+                                      );
+                            
+                                    }
+                            
+                                  } 
+                            
+                                  else {
+                                    // Si aucune donnée d'événement n'est trouvée, afficher un message approprié
+                                    return Text('Événement introuvable pour l\'ID: $eventId');
+                                  }
+                            
+                                  return const SizedBox.shrink();
+                                },
+                            
+                              ),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      },
+                    ),
+          
+                  ],
+                ),
+              ),
+          
+          
+          
+              // Premier enfant : le carousel des composants
+              // On vérifie si les données sont chargées et ne sont pa null avant d'afficher le carousel
+              widget.jsonData['composantes'] != null && widget.jsonData['composantes'].isNotEmpty ? Container(
+                padding: const EdgeInsets.symmetric(vertical: 20.0),
+                
+                child: Column( // Contient le titre et le carousel
+                  crossAxisAlignment: CrossAxisAlignment.start, // Aligner les enfants à gauche
+                  children: [
+                    Container( // Titre
+                      padding: const EdgeInsets.symmetric(horizontal: 20.0),
+                      child: const Text(
+                        'Les composantes',
+                        style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
+                      ),
+                    ),
+                
+                    const SizedBox(height: 10.0), // Sepateur entre le titre et le carousel
+                    
+                    SizedBox( // Conteneur du carousel
+                      height: 150,
+                      child: ListView.builder( // Création du carousel
+          
+                        scrollDirection: Axis.horizontal, // Defilement horizontal
+                        itemCount: widget.jsonData['composantes'].length, // Nombre d'itemps du carousel
+                        itemBuilder: (context, index) {
+                           // Constructeur des items du carousel
+                          return CarouselComposant( // Appel de la classe CarouselComposant
+                            name: widget.jsonData['composantes'][index]['shortName'], // recupere le nom du composant directement du Json
+                            image: 'assets/images/image_test.jpg', // remplacer par composantes[index]['pictures']
+                            onTap: () {
+                              // Modifier pour afficher la page de la composante
+                              print('Vous avez appuyé sur ${widget.jsonData['composantes'][index]['shortName']}');
+                            },
+                          );
+          
+                        },
+          
+                      ),
+                    ),
+          
+                  ],
+                ),
+              ) : const Center( // Afficher un cercle de chargement si les données ne sont pas encore chargées
+                child: CircularProgressIndicator()
+              ),
+          
+          
+              // Deuxieme enfant : la SearchBar
+              Container(
+                height: 50,
+                width: double.maxFinite,
+                padding: const EdgeInsets.all(8.0),
+                margin:
+                    const EdgeInsets.only(left: 10.0, right: 10.0, bottom: 20.0),
+                child: SearchAnchor(
+                  builder: (BuildContext context, SearchController controller) {
+                    return SearchBar(
+                      hintText: "Rechercher...",
+                      controller: controller,
+                      padding: const MaterialStatePropertyAll<EdgeInsets>(
+                          EdgeInsets.symmetric(horizontal: 16.0)),
                       onTap: () {
-                        setState(() {
-                          controller.closeView(item);
-                        });
+                        controller.openView();
                       },
+                      onChanged: (_) {
+                        controller.openView();
+                      },
+                      leading: const Icon(Icons.search),
                     );
-                  });
-                },
-              ),
-            )
-          ],
+                  },
+                  suggestionsBuilder:
+                      (BuildContext context, SearchController controller) {
+                    return List<ListTile>.generate(5, (int index) {
+                      final String item = 'item $index';
+                      return ListTile(
+                        title: Text(item),
+                        onTap: () {
+                          setState(() {
+                            controller.closeView(item);
+                          });
+                        },
+                      );
+                    });
+                  },
+                ),
+              )
+            ],
+          ),
         )
       ),
     );
