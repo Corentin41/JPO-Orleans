@@ -4,19 +4,18 @@ class Favorites{ // Classe pour gerer les favoris
 
   // Récupérer les favoris
   static Future<List<String>> getFavorites() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await SharedPreferences.getInstance(); // Récupérer les prefs
 
-    //ajoute des event dans prefs pour tester
-    prefs.setStringList('favorites', ['333', '347', '257', '234']);;
-
-    return prefs.getStringList('favorites') ?? [];
+    return prefs.getStringList('favorites') ?? []; // Récupérer les favoris ou une liste vide
   }
 
   // Ajouter un favori
   static Future<void> addToFavorites(String componentId) async {
     final prefs = await SharedPreferences.getInstance(); // Récupérer les prefs
-    List<String> favorites = await getFavorites(); // Récupérer les favoris
-    favorites.add(componentId); // Ajouter le favori
+    List<String> favorites = await getFavorites(); // Récupérer les 
+    
+    favorites.add(componentId); // Ajouter l'event des favoris
+    
     await prefs.setStringList('favorites', favorites); // Sauvegarder les favoris
   }
 
@@ -24,7 +23,9 @@ class Favorites{ // Classe pour gerer les favoris
   static Future<void> removeFromFavorites(String componentId) async {
     final prefs = await SharedPreferences.getInstance();
     List<String> favorites = await getFavorites();
-    favorites.remove(componentId);
+
+    favorites.remove(componentId); // Enlever l'event des favoris
+
     await prefs.setStringList('favorites', favorites);
   }
 

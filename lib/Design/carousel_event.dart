@@ -9,7 +9,7 @@ class CarouselEvent extends StatelessWidget {
   final int id; // id de l'événement
   final bool isFavorite; // est-ce que l'événement est en favoris
   final Function onTap; // action à faire sur l'item
-  // ajouter la gestion de la date en le recuperant avec eventData['time']['from'] sachant que si la date est à venir on affiche la date, si c'est en cours on affiche "en cours" et si c'est passé on affiche "terminé"
+  final Function onRemoveFavorite; // action à faire pour enlever l'événement des favoris
 
   const CarouselEvent({
     required this.name,
@@ -18,6 +18,7 @@ class CarouselEvent extends StatelessWidget {
     required this.id,
     required this.isFavorite,
     required this.onTap,
+    required this.onRemoveFavorite,
   });
 
   @override
@@ -77,7 +78,7 @@ class CarouselEvent extends StatelessWidget {
                 child: IconButton(
                   icon: const Icon(Icons.favorite, color: AppColors.bleuOrleans),
                   onPressed: () { 
-                    Favorites.removeFromFavorites(id.toString()); // Enlever l'événement des favoris
+                    onRemoveFavorite(id); // Enlever l'événement des favoris
                   },
                 ),
               ),

@@ -7,6 +7,8 @@ import 'package:flutter/services.dart';
 import 'Models/composante.dart';
 import 'Models/batiment.dart';
 import 'package:app_jpo_orleans/load_json.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 Future<void> main() async {
   runApp(const MyApp());
@@ -27,6 +29,15 @@ class MyAppState extends State<MyApp> {
   @override
   void initState() {
     super.initState();
+
+    // TODO : Code pour tester les favoris
+    final prefs = SharedPreferences.getInstance();
+    prefs.then((value) {
+      if(value.getStringList('favorites') == null){ // Si les favoris n'existent pas
+        value.setStringList('favorites', ['333', '347', '257', '234']);
+      }
+    });
+
     LoadJson().loadJsonAsset().then((value) { // Charger les données du JSON
       setState(() {
         jsonData = value; // Stocker les données du JSON dans jsonData

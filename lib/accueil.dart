@@ -16,6 +16,13 @@ class AccueilScreen extends StatefulWidget { // page d'accueil
 
 class _AccueilScreenState extends State<AccueilScreen> {
 
+  // Fonction pour enlever un event des favoris
+  void _removeFromFavorite(int id) {
+    setState(() { // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
+      Favorites.removeFromFavorites(id.toString());
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -76,7 +83,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                           if (snapshot.data?.isEmpty ?? true) {
                             return const Padding(
                               padding: EdgeInsets.all(20.0), 
-                              child: Text('Aucun événement favori')
+                              child: Text('Aucun événement en favori')
                             );
                           }
           
@@ -109,9 +116,10 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                         id: eventId,
                                         isFavorite: true, // L'événement est en favoris
                                         onTap: () {
-                                          // Gérer l'action lorsque l'utilisateur appuie sur un événement favori
+                                          // TODO : Gérer l'action lorsque l'utilisateur appuie sur un événement favori
                                           print('Vous avez appuyé sur ${eventData['title']}');
                                         },
+                                        onRemoveFavorite: _removeFromFavorite, // Appel de la fonction pour enlever la suppression des favoris
                             
                                       );
                             
@@ -169,7 +177,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                             name: widget.jsonData['composantes'][index]['shortName'], // recupere le nom du composant directement du Json
                             image: 'assets/images/image_test.jpg', // remplacer par composantes[index]['pictures']
                             onTap: () {
-                              // Modifier pour afficher la page de la composante
+                              // TODO : Modifier pour afficher la page de la composante
                               print('Vous avez appuyé sur ${widget.jsonData['composantes'][index]['shortName']}');
                             },
                           );
