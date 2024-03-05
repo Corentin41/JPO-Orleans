@@ -88,54 +88,57 @@ class _AccueilScreenState extends State<AccueilScreen> {
                           }
           
                           // Sinon, construire le carousel des favoris en utilisant les ID récupérés
-                          return SizedBox(
-                            height: 200,
-                            child: ListView.builder(
-                                
-                                scrollDirection: Axis.horizontal,
-                                itemCount: snapshot.data!.length,
-                                itemBuilder: (context, index) {
-
-                                  // Trouver l'événement correspondant à l'ID dans jsonData
-                                  // Il faut convertir l'ID en int
-                                  final eventId = int.tryParse(snapshot.data?[index] ?? '');
-                            
-                                  // Verifier si l'ID est valide et si l'événement existe dans les données
-                                  if (eventId != null && widget.jsonData['evenements'] != null) {
+                          return Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                            child: SizedBox(
+                              height: 200,
+                              child: ListView.builder(
                                   
-                                    // Récupérer les données de l'événement correspondant à l'ID
-                                    final eventData = widget.jsonData['evenements'].firstWhere((event) => event['id'] == eventId, orElse: () => null);
+                                  scrollDirection: Axis.horizontal,
+                                  itemCount: snapshot.data!.length,
+                                  itemBuilder: (context, index) {
+                            
+                                    // Trouver l'événement correspondant à l'ID dans jsonData
+                                    // Il faut convertir l'ID en int
+                                    final eventId = int.tryParse(snapshot.data?[index] ?? '');
+                              
+                                    // Verifier si l'ID est valide et si l'événement existe dans les données
+                                    if (eventId != null && widget.jsonData['evenements'] != null) {
                                     
-                                    if (eventData != null) {
+                                      // Récupérer les données de l'événement correspondant à l'ID
+                                      final eventData = widget.jsonData['evenements'].firstWhere((event) => event['id'] == eventId, orElse: () => null);
                                       
-                                      return CarouselEvent(
-                            
-                                        name: eventData['title'],
-                                        image: 'assets/images/image_test.jpg', // remplacer par eventData['images'],
-                                        date : eventData['time'][0]['from'],
-                                        id: eventId,
-                                        isFavorite: true, // L'événement est en favoris
-                                        onTap: () {
-                                          // TODO : Gérer l'action lorsque l'utilisateur appuie sur un événement favori
-                                          print('Vous avez appuyé sur ${eventData['title']}');
-                                        },
-                                        onRemoveFavorite: _removeFromFavorite, // Appel de la fonction pour enlever la suppression des favoris
-                            
-                                      );
-                            
+                                      if (eventData != null) {
+                                        
+                                        return CarouselEvent(
+                              
+                                          name: eventData['title'],
+                                          image: eventData['images'][0], // Récupérer la première image de l'événement
+                                          date : eventData['time'][0]['from'], // Récupérer la date de l'événement
+                                          id: eventId,
+                                          isFavorite: true, // L'événement est en favoris
+                                          onTap: () {
+                                            // TODO : Gérer l'action lorsque l'utilisateur appuie sur un événement favori
+                                            print('Vous avez appuyé sur ${eventData['title']}');
+                                          },
+                                          onRemoveFavorite: _removeFromFavorite, // Appel de la fonction pour enlever la suppression des favoris
+                              
+                                        );
+                              
+                                      }
+                              
+                                    } 
+                              
+                                    else {
+                                      // Si aucune donnée d'événement n'est trouvée, afficher un message approprié
+                                      return Text('Événement introuvable pour l\'ID: $eventId');
                                     }
-                            
-                                  } 
-                            
-                                  else {
-                                    // Si aucune donnée d'événement n'est trouvée, afficher un message approprié
-                                    return Text('Événement introuvable pour l\'ID: $eventId');
-                                  }
-                            
-                                  return const SizedBox.shrink(); // Retourner un widget vide si aucune donnée n'est trouvée
-                                },
-                            
-                              ),
+                              
+                                    return const SizedBox.shrink(); // Retourner un widget vide si aucune donnée n'est trouvée
+                                  },
+                              
+                                ),
+                            ),
                           );
                         }
                         return const SizedBox.shrink(); // Retourner un widget vide si aucune donnée n'est trouvée
@@ -158,32 +161,35 @@ class _AccueilScreenState extends State<AccueilScreen> {
                     Container( // Titre
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: const Text(
-                        'Les composantes',
+                        'Composantes',
                         style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
                       ),
                     ),
                 
                     const SizedBox(height: 10.0), // Sepateur entre le titre et le carousel
                     
-                    SizedBox( // Conteneur du carousel
-                      height: 150,
-                      child: ListView.builder( // Création du carousel
-          
-                        scrollDirection: Axis.horizontal, // Defilement horizontal
-                        itemCount: widget.jsonData['composantes'].length, // Nombre d'itemps du carousel
-                        itemBuilder: (context, index) {
-                           // Constructeur des items du carousel
-                          return CarouselComposant( // Appel de la classe CarouselComposant
-                            name: widget.jsonData['composantes'][index]['shortName'], // recupere le nom du composant directement du Json
-                            image: 'assets/images/image_test.jpg', // remplacer par composantes[index]['pictures']
-                            onTap: () {
-                              // TODO : Modifier pour afficher la page de la composante
-                              print('Vous avez appuyé sur ${widget.jsonData['composantes'][index]['shortName']}');
-                            },
-                          );
-          
-                        },
-          
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+                      child: SizedBox( // Conteneur du carousel
+                        height: 150,
+                        child: ListView.builder( // Création du carousel
+                                
+                          scrollDirection: Axis.horizontal, // Defilement horizontal
+                          itemCount: widget.jsonData['composantes'].length, // Nombre d'itemps du carousel
+                          itemBuilder: (context, index) {
+                             // Constructeur des items du carousel
+                            return CarouselComposant( // Appel de la classe CarouselComposant
+                              name: widget.jsonData['composantes'][index]['shortName'], // recupere le nom du composant directement du Json
+                              image: widget.jsonData['composantes'][index]['pictures'][0], // recupere l'image du composant directement du Json
+                              onTap: () {
+                                // TODO : Modifier pour afficher la page de la composante
+                                print('Vous avez appuyé sur ${widget.jsonData['composantes'][index]['shortName']}');
+                              },
+                            );
+                                
+                          },
+                                
+                        ),
                       ),
                     ),
           
