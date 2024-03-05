@@ -34,7 +34,6 @@ class CarouselEvent extends StatelessWidget {
       child: Container(
         width: 150,
         constraints: const BoxConstraints(minHeight: 150.0), // Taille minimale de l'item
-        margin: const EdgeInsets.symmetric(horizontal: 10.0), // Marge de l'item
         child: Stack( // Stack permet de superposer des widgets
           children: [
             Column(

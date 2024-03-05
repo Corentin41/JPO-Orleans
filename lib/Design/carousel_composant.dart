@@ -23,7 +23,6 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
       child: Container(
         width: 150,
         constraints: const BoxConstraints(minHeight: 150.0),
-        margin: const EdgeInsets.symmetric(horizontal: 10.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
