@@ -111,8 +111,8 @@ class _AccueilScreenState extends State<AccueilScreen> {
                                       return CarouselEvent(
                             
                                         name: eventData['title'],
-                                        image: 'assets/images/image_test.jpg', // remplacer par eventData['images'],
-                                        date : eventData['time'][0]['from'],
+                                        image: eventData['images'][0], // Récupérer la première image de l'événement
+                                        date : eventData['time'][0]['from'], // Récupérer la date de l'événement
                                         id: eventId,
                                         isFavorite: true, // L'événement est en favoris
                                         onTap: () {
@@ -158,7 +158,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                     Container( // Titre
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
                       child: const Text(
-                        'Les composantes',
+                        'Composantes',
                         style: TextStyle(fontSize: 20.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
                       ),
                     ),
@@ -175,7 +175,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                            // Constructeur des items du carousel
                           return CarouselComposant( // Appel de la classe CarouselComposant
                             name: widget.jsonData['composantes'][index]['shortName'], // recupere le nom du composant directement du Json
-                            image: 'assets/images/image_test.jpg', // remplacer par composantes[index]['pictures']
+                            image: widget.jsonData['composantes'][index]['pictures'][0], // recupere l'image du composant directement du Json
                             onTap: () {
                               // TODO : Modifier pour afficher la page de la composante
                               print('Vous avez appuyé sur ${widget.jsonData['composantes'][index]['shortName']}');
