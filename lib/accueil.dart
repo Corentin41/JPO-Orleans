@@ -1,8 +1,11 @@
+import 'package:app_jpo_orleans/searchpage.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'Design/app_colors.dart';
 import 'Design/carousel_composant.dart';
 import 'Design/carousel_event.dart';
+import 'event.dart';
 import 'favorites.dart';
 
 class AccueilScreen extends StatefulWidget { // page d'accueil
@@ -21,6 +24,11 @@ class _AccueilScreenState extends State<AccueilScreen> {
     setState(() { // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
       Favorites.removeFromFavorites(id.toString());
     });
+  }
+
+  // Fonction pour se rendre sur la page SearchPage
+  void _navigateToSearchPage(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (context) => searchpage(jsonData: widget.jsonData,)));
   }
 
   @override
@@ -202,43 +210,20 @@ class _AccueilScreenState extends State<AccueilScreen> {
           
               // 4e enfant : la SearchBar
               Container(
-                height: 50,
-                width: double.maxFinite,
-                padding: const EdgeInsets.all(8.0),
-                margin:
-                    const EdgeInsets.only(left: 10.0, right: 10.0, bottom: 20.0),
-                child: SearchAnchor(
-                  builder: (BuildContext context, SearchController controller) {
-                    return SearchBar(
-                      hintText: "Rechercher...",
-                      controller: controller,
-                      padding: const MaterialStatePropertyAll<EdgeInsets>(
-                          EdgeInsets.symmetric(horizontal: 16.0)),
-                      onTap: () {
-                        controller.openView();
-                      },
-                      onChanged: (_) {
-                        controller.openView();
-                      },
-                      leading: const Icon(Icons.search),
-                    );
-                  },
-                  suggestionsBuilder:
-                      (BuildContext context, SearchController controller) {
-                    return List<ListTile>.generate(5, (int index) {
-                      final String item = 'item $index';
-                      return ListTile(
-                        title: Text(item),
-                        onTap: () {
-                          setState(() {
-                            controller.closeView(item);
-                          });
-                        },
-                      );
-                    });
-                  },
-                ),
-              )
+                  width: 200, height: 50,
+                  margin: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(10),
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      _navigateToSearchPage(context);
+                    },
+                    icon: Icon(Icons.search),
+                    label: Text('Rechercher...'),
+                  )
+              ),
+
+
+
             ],
           ),
         )

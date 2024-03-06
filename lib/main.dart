@@ -4,8 +4,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'Models/composante.dart';
-import 'Models/batiment.dart';
 import 'package:app_jpo_orleans/load_json.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
