@@ -1,39 +1,55 @@
+import 'package:app_jpo_orleans/accueil.dart';
 import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:app_jpo_orleans/load_json.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-void main() {
+
+Future<void> main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
-  // This widget is the root of your application.
+  @override
+  State<MyApp> createState() => MyAppState();
+}
+
+class MyAppState extends State<MyApp> {
+
+  // Charger les données du JSON
+  late Map<String, dynamic> jsonData = {}; // Map pour stocker les données du JSON
+
+  @override
+  void initState() {
+    super.initState();
+
+    // TODO : Code pour tester les favoris
+    final prefs = SharedPreferences.getInstance();
+    prefs.then((value) {
+      if(value.getStringList('favorites') == null){ // Si les favoris n'existent pas
+        value.setStringList('favorites', ['333', '347', '257', '234']);
+      }
+    });
+
+    LoadJson().loadJsonAsset().then((value) { // Charger les données du JSON
+      setState(() {
+        jsonData = value; // Stocker les données du JSON dans jsonData
+      });
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Flutter Demo',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
-        useMaterial3: true,
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: AccueilScreen(jsonData: jsonData), // Passer les données du JSON à la page d'accueil
       ),
-      home: const MyHomePage(title: 'Flutter Demo Home Page'),
     );
-  }
-}
-
-class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-
-  final String title;
-
-  @override
-  State<MyHomePage> createState() => _MyHomePageState();
-}
-
-class _MyHomePageState extends State<MyHomePage> {
-
-  @override
-  Widget build(BuildContext context) {
-    return const Scaffold();
   }
 }
