@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'package:app_jpo_orleans/Models/composante.dart';
+import 'package:app_jpo_orleans/Models/event.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/event.dart';
 
@@ -144,6 +146,12 @@ class _searchpageState extends State<searchpage> {
 
                   return GestureDetector(
                     onTap: () {
+                      final eventData = widget.jsonData['evenements'][index];
+                      final Event event = Event.fromJson(eventData);
+                      var composanteJson = widget.jsonData['composantes'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
+                      composanteJson ??= widget.jsonData['accueil'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
+                      final composante = Composante.fromJson(composanteJson);
+
                       Navigator.push(
                         context,
 
@@ -168,20 +176,11 @@ class _searchpageState extends State<searchpage> {
 
                         // Pour un évènement
                         MaterialPageRoute(
-                          builder: (context) => event(
-                            context,
-                            _newlist[index]['type'],
-                            _newlist[index]['description'],
-                            _newlist[index]['id'],
-                            _newlist[index]['composanteID'],
-                            _newlist[index]['title'],
-                            _newlist[index]['time'],
-                            _newlist[index]['images'],
-                            _newlist[index]['tags'],
-                            _newlist[index]['speaker'],
+                          builder: (context) => Evenement(
+                            event : event,
+                            composante: composante,
                           ),
-                        ),
-
+                        )
                       );
                     },
                     child: Card(
