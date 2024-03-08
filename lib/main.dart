@@ -28,7 +28,7 @@ class MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
 
-    // TODO : Code pour tester les favoris
+    // TODO : Code pour tester les favoris (à enlever dès que ajout sera OK)
     final prefs = SharedPreferences.getInstance();
     prefs.then((value) {
       if(value.getStringList('favorites') == null){ // Si les favoris n'existent pas

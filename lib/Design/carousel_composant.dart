@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:app_jpo_orleans/Design/app_colors.dart';
+import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 
 class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le carousel
@@ -16,7 +17,6 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
 
   @override
   Widget build(BuildContext context) {
-    final String cleanImage = image.replaceFirst(RegExp('data:image\\/jpeg;base64,'), ''); // Enlever le début de la chaîne de l'image
 
     return GestureDetector( // Detecte les actions sur ses enfants
       onTap: () => onTap(),
@@ -29,7 +29,7 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
             ClipRRect( // Image du composant
               borderRadius: BorderRadius.circular(8.0),
               child: Image.memory(
-                base64Decode(cleanImage), // Décoder l'image en base64
+                base64Decode(UtilsFunctions.getCleanImage(image)), // Décoder l'image en base64
                 width: 100.0,
                 height: 100.0,
                 fit: BoxFit.cover,

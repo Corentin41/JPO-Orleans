@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/favorites.dart';
@@ -27,7 +28,6 @@ class CarouselEvent extends StatelessWidget {
   Widget build(BuildContext context) {
     // convertir la date en format "jj/mm/aaaa hh:mm"
     final String dateFormat = "${date.substring(8, 10)}/${date.substring(5, 7)}/${date.substring(0, 4)} ${date.substring(11, 13)}h${date.substring(14, 16)}";
-    final String cleanImage = image.replaceFirst(RegExp('data:image\\/jpeg;base64,'), ''); // Enlever le début de la chaîne de l'image
 
     return GestureDetector(
       onTap: () => onTap(),
@@ -42,7 +42,7 @@ class CarouselEvent extends StatelessWidget {
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8.0),
                   child: Image.memory(
-                    base64Decode(cleanImage), // Décoder l'image en base64
+                    base64Decode(UtilsFunctions.getCleanImage(image)), // Décoder l'image en base64
                     width: 100.0,
                     height: 100.0,
                     fit: BoxFit.cover,
