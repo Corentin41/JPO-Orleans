@@ -30,6 +30,9 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  carousel_slider: ^4.0.0
+  flutter_markdown: ^0.6.6
+  another_carousel_pro: ^1.0.0
 
 
   # The following adds the Cupertino Icons font to your application.
