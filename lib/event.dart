@@ -1,8 +1,8 @@
 
 import 'dart:convert';
 
-import 'package:app_jpo_orleans/Models/composante.dart';
-import 'package:app_jpo_orleans/Models/event.dart';
+import 'package:app_jpo_orleans/Models/composanteModel.dart';
+import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Design/image_slider.dart';
@@ -14,8 +14,8 @@ import 'package:app_jpo_orleans/utilsFunctions.dart';
 // La page de détail de l'événement
 class Evenement extends StatefulWidget {
 
-  final Event event;
-  final Composante composante;
+  final EventModel event;
+  final ComposanteModel composante;
 
   const Evenement({super.key, required this.event, required this.composante});
 
