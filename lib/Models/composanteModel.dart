@@ -1,4 +1,4 @@
-class Composante {
+class ComposanteModel {
   final int id;
   final List<dynamic> campus;
   final String shortName;
@@ -12,7 +12,7 @@ class Composante {
   final List<dynamic> slogans;
   final List<dynamic> features;
 
-  const Composante({
+  const ComposanteModel({
     required this.id,
     required this.campus,
     required this.shortName,
@@ -27,8 +27,8 @@ class Composante {
     required this.features
   });
 
-  factory Composante.fromJson(Map<String, dynamic> json) {
-    return Composante(
+  factory ComposanteModel.fromJson(Map<String, dynamic> json) {
+    return ComposanteModel(
       id: json['id'] as int,
       campus: json['campus'] as List<dynamic>,
       shortName: json['shortName'] as String,

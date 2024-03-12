@@ -1,4 +1,4 @@
-class Event{
+class EventModel {
   final String type;
   final String description;
   final int id;
@@ -10,7 +10,7 @@ class Event{
   final List<dynamic> tags;
   final List<dynamic> speaker;
 
-  const Event({
+  const EventModel({
     required this.type,
     required this.description,
     required this.id,
@@ -23,8 +23,8 @@ class Event{
     required this.speaker
   });
 
-  factory Event.fromJson(Map<String, dynamic> json) {
-    return Event(
+  factory EventModel.fromJson(Map<String, dynamic> json) {
+    return EventModel(
       type: json['type'] as String,
       description: json['description'] as String,
       id: json['id'] as int,

@@ -1,11 +1,15 @@
 import 'dart:convert';
-import 'package:app_jpo_orleans/Models/composante.dart';
-import 'package:app_jpo_orleans/Models/event.dart';
+import 'package:app_jpo_orleans/Models/composanteModel.dart';
+import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/event.dart';
+import 'composante.dart';
 
 class searchpage extends StatefulWidget {
   final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
+
+  final String eventString = 'event';
+  final String composanteString = 'composante';
 
   const searchpage({super.key, required this.jsonData});
 
@@ -38,7 +42,7 @@ class _searchpageState extends State<searchpage> {
         "heroHeading": widget.jsonData['composantes'][i]["heroHeading"],
         "slogans": widget.jsonData['composantes'][i]["slogans"],
         "features": widget.jsonData['composantes'][i]["features"],
-        "imageType": "composante",
+        "imageType": widget.composanteString,
         "isFavorite": false
         // A supprimer (une composante ne peut pas être en favs!!!!)
       });
@@ -56,36 +60,29 @@ class _searchpageState extends State<searchpage> {
         "images": widget.jsonData['evenements'][i]["images"],
         "tags": widget.jsonData['evenements'][i]["tags"],
         "speaker": widget.jsonData['evenements'][i]["speaker"],
-        "imageType": "event",
+        "imageType": widget.eventString,
         "isFavorite": false // Par défaut, on ne possède aucun favoris
       });
     }
 
     setState(() {
       // Code pour les composantes
-      /*if (value.isEmpty) {
-        _newlist = _allComposantes;
-      } else {
+      if (value.isNotEmpty) {
         _newlist = _allComposantes
             .where((element) => element['fullName']
             .toString()
             .toLowerCase()
             .contains(value.toString().toLowerCase()))
             .toList();
-      }*/
 
-      // Code pour les évènements
-      if (value.isEmpty) {
-        _newlist = _allEvents;
-      } else {
-        _newlist = _allEvents
-            .where((element) =>
-            element['title']
-                .toString()
-                .toLowerCase()
-                .contains(value.toString().toLowerCase()))
+        _newlist += _allEvents
+            .where((element) => element['title']
+            .toString()
+            .toLowerCase()
+            .contains(value.toString().toLowerCase()))
             .toList();
       }
+
     });
   }
 
@@ -125,6 +122,7 @@ class _searchpageState extends State<searchpage> {
             width: double.maxFinite,
             padding: const EdgeInsets.all(10),
             child: SearchBar(
+              autoFocus: true,
               leading: Icon(Icons.search),
               hintText: 'Rechercher',
               onChanged: (value) {
@@ -146,42 +144,40 @@ class _searchpageState extends State<searchpage> {
 
                   return GestureDetector(
                     onTap: () {
-                      final eventData = widget.jsonData['evenements'][index];
-                      final Event event = Event.fromJson(eventData);
-                      var composanteJson = widget.jsonData['composantes'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
-                      composanteJson ??= widget.jsonData['accueil'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
-                      final composante = Composante.fromJson(composanteJson);
 
-                      Navigator.push(
-                        context,
+                      if (imageType.compareTo(widget.eventString) == 0) {
+                        final eventData = widget.jsonData['evenements'][index];
+                        final EventModel event = EventModel.fromJson(eventData);
 
-                        // Pour une composante
-                        /*MaterialPageRoute(
-                          builder: (context) => composante(
-                            context,
-                            _newlist[index]['id'],
-                            _newlist[index]['campus'],
-                            _newlist[index]['shortName'],
-                            _newlist[index]['fullName'],
-                            _newlist[index]['greeting'],
-                            _newlist[index]['description'],
-                            _newlist[index]['tags'],
-                            _newlist[index]['color'],
-                            _newlist[index]['pictures'],
-                            _newlist[index]['heroHeading'],
-                            _newlist[index]['slogans'],
-                            _newlist[index]['features'],
+                        var composanteJson = widget.jsonData['composantes'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
+                        composanteJson ??= widget.jsonData['accueil'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
+                        final composante = ComposanteModel.fromJson(composanteJson);
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Evenement(
+                              event : event,
+                              composante: composante,
+                            ),
                           ),
-                        ),*/
+                        );
+                      } else {
+                        final composanteData = widget.jsonData['composantes'][index];
+                        final ComposanteModel composante = ComposanteModel.fromJson(composanteData);
 
-                        // Pour un évènement
-                        MaterialPageRoute(
-                          builder: (context) => Evenement(
-                            event : event,
-                            composante: composante,
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => Composante(
+                              composante: composante,
+                            ),
                           ),
-                        )
-                      );
+                        );
+                      }
+
+
+
                     },
                     child: Card(
                       child: ListTile(
@@ -189,10 +185,14 @@ class _searchpageState extends State<searchpage> {
                         // - afficher image ronde si le résultat est un évènement
                         // - afficher une image carrée si le résultat est une composante
                         leading: avatarDisplay(imageType),
-                        title: Text(_newlist[index]['title'],
-                          //title: Text(_newlist[index]['fullName'],
+
+                        title: imageType.compareTo(widget.eventString) == 0
+                            ? Text(_newlist[index]['title'],
                           // Tronquer le titre s'il est trop long
+                          overflow: TextOverflow.ellipsis,)
+                            : Text(_newlist[index]['fullName'],
                           overflow: TextOverflow.ellipsis,),
+
                         subtitle: const Text('En cours',
                           style: TextStyle(color: Colors.orange),),
                         trailing: IconButton(
