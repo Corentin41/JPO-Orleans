@@ -34,7 +34,7 @@ class _EvenementState extends State<Evenement> {
           backgroundColor: color,
             title: Text(
               widget.event.title,
-              style: const TextStyle(color: Color.fromARGB(255, 255, 255, 255)),
+              style: const TextStyle(color: Colors.white),
             ),
         ),
         body: Column(
