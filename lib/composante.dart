@@ -1,3 +1,4 @@
+import 'package:app_jpo_orleans/Design/carousel_features.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
@@ -22,10 +23,8 @@ class Composante extends StatefulWidget {
 class _ComposanteState extends State<Composante> {
   @override
   Widget build(BuildContext context) {
+    var markdownData = UtilsFunctions.htmlToMarkdown(widget.composante.description);
     Color color = UtilsFunctions.getColorFromJson(widget.composante.color);
-
-    var markdownData =
-        UtilsFunctions.htmlToMarkdown(widget.composante.description);
 
     return DefaultTabController(
       length: 3,
@@ -35,6 +34,9 @@ class _ComposanteState extends State<Composante> {
           title: Text(
             widget.composante.fullName,
             style: const TextStyle(color: Colors.white),
+          ),
+          iconTheme: const IconThemeData(
+              color: Colors.white
           ),
         ),
         body: Column(
@@ -98,7 +100,8 @@ class _ComposanteState extends State<Composante> {
                                                 style: TextStyle(
                                                     backgroundColor: color,
                                                     color: Colors.white,
-                                                fontWeight: FontWeight.normal),
+                                                    fontWeight:
+                                                        FontWeight.normal),
                                               ),
                                             ]),
                                       ),
@@ -121,14 +124,16 @@ class _ComposanteState extends State<Composante> {
                               ),
                             ],
                           ),
-                          const Divider(height: 20, thickness: 1),
-                          const Padding(
-                            padding: EdgeInsets.symmetric(vertical: 8.0),
+                          const Divider(height: 40, thickness: 1),
+                          CarouselFeatures(composante: widget.composante),
+                          const Divider(height: 10, thickness: 1),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
                             child: Text(
                               'Descriptif',
                               style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.bleuOrleans),
+                                  color: color),
                             ),
                           ),
                           Expanded(
@@ -139,7 +144,8 @@ class _ComposanteState extends State<Composante> {
                         ],
                       ),
                     ),
-                  )),
+                  )
+                  ),
                   const Center(child: Text('Content of Tab 2')),
                   const Center(child: Text('Content of Tab 3')),
                 ],

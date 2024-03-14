@@ -36,6 +36,9 @@ class _EvenementState extends State<Evenement> {
               widget.event.title,
               style: const TextStyle(color: Colors.white),
             ),
+          iconTheme: const IconThemeData(
+            color: Colors.white
+          ),
         ),
         body: Column(
           children: <Widget>[
@@ -98,10 +101,10 @@ class _EvenementState extends State<Evenement> {
                                     color: Colors.black, // ou Theme.of(context).textTheme.bodyText1.color pour utiliser la couleur par défaut du texte
                                   ),
                                   children: <TextSpan>[
-                                    const TextSpan(
+                                    TextSpan(
                                       text: 'Par : ',
                                       style: TextStyle(
-                                        color: AppColors.bleuOrleans, // Couleur que vous voulez pour "Par :"
+                                        color: color,
                                       ),
                                     ),
                                     TextSpan(
@@ -113,13 +116,13 @@ class _EvenementState extends State<Evenement> {
                               ),
                             ),
                             const Divider(height: 20, thickness: 1),
-                            const Padding(
+                            Padding(
                               padding: EdgeInsets.symmetric(vertical: 8.0),
                               child: Text(
                                 'Descriptif',
                                 style: TextStyle(
                                   fontWeight: FontWeight.bold,
-                                  color: AppColors.bleuOrleans
+                                  color: color
                                 ),
                               ),
                             ),
