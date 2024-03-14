@@ -2,6 +2,7 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:html2md/html2md.dart' as html2md;
+import 'package:url_launcher/url_launcher.dart';
 
 /// Classe contenant toutes les fonctions souvent utilisées
 class UtilsFunctions {
@@ -35,6 +36,14 @@ class UtilsFunctions {
     String valueString = colorString.split('#')[1]; // Remove the # symbol
     int value = int.parse(valueString, radix: 16); // Convert to integer
     return Color(value + 0xFF000000);
+  }
+
+  // Lance l'url dans le navigateur
+  static void launchURL(String url) async {
+    if (!await launchUrl(Uri.parse(url), mode: LaunchMode.platformDefault)) {
+      // TODO : Toast
+      throw Exception('Impossible d\'ouvrir $url');
+    }
   }
 
 }
