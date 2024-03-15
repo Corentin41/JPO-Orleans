@@ -1,18 +1,19 @@
 import 'dart:convert';
 
+import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/favorites.dart';
 
 class CarouselEvent extends StatefulWidget {
-  final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
+  final List<EventModel> events; // Liste des événements
   final bool isFavorite; // Vérifier si l'événement est en favoris
 
 
   const CarouselEvent({
     super.key, 
-    required this.jsonData,
+    required this.events,
     required this.isFavorite,
   });
 
@@ -22,6 +23,7 @@ class CarouselEvent extends StatefulWidget {
 
 class _CarouselEventState extends State<CarouselEvent> {
 
+  // Fonction pour enlever un événement des favoris
   void _removeFromFavorite(int id) {
     setState(() { // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
       Favorites.removeFromFavorites(id.toString());
@@ -70,23 +72,16 @@ class _CarouselEventState extends State<CarouselEvent> {
                     final eventId = int.tryParse(snapshot.data?[index] ?? '');
               
                     // Verifier si l'ID est valide et si l'événement existe dans les données
-                    if (eventId != null && widget.jsonData['evenements'] != null) {
+                    if (eventId != null && widget.events.isEmpty == false) {
                     
                       // Récupérer les données de l'événement correspondant à l'ID
-                      final eventData = widget.jsonData['evenements'].firstWhere((event) => event['id'] == eventId, orElse: () => null);
-                      
-                      if (eventData != null) {
-                        
-                        return generateCarouselItemEvent( // Générer l'item du carousel
-              
-                          eventData['title'], // Récupérer le titre de l'événement
-                          eventData['images'][0], // Récupérer la première image de l'événement
-                          eventData['time'][0]['from'], // Récupérer la date de l'événement
-                          eventId, // Récupérer l'ID de l'événement
-                          widget.isFavorite, // Vérifier si l'événement est en favoris  
-                        );
-              
-                      }
+                      final EventModel eventData = widget.events.firstWhere((element) => element.id == eventId);
+                         
+                      // Générer l'item du carousel
+                      return generateCarouselItemEvent(
+                        eventData, // Passer l'événement à afficher
+                        widget.isFavorite, // Vérifier si l'événement est en favoris  
+                      );
               
                     } 
               
@@ -95,7 +90,6 @@ class _CarouselEventState extends State<CarouselEvent> {
                       return Text('Événement introuvable pour l\'ID: $eventId');
                     }
               
-                    return const SizedBox.shrink(); // Retourner un widget vide si aucune donnée n'est trouvée
                   },
               
                 ),
@@ -107,13 +101,15 @@ class _CarouselEventState extends State<CarouselEvent> {
     );
   }
 
-  // Genere les items du carousel
-  Widget generateCarouselItemEvent(String name, String image, String date, int id, bool isFavorite) {
+  // Constructeur d'item pour le carousel
+  Widget generateCarouselItemEvent(EventModel event, bool isFavorite) {
+    final String date = event.time[0]['from']; // Récupérer la date de l'événement
+
     // convertir la date en format "jj/mm/aaaa hh:mm"
     final String dateFormat = "${date.substring(8, 10)}/${date.substring(5, 7)}/${date.substring(0, 4)} ${date.substring(11, 13)}h${date.substring(14, 16)}";
 
     return GestureDetector(
-      onTap: () => {},
+      onTap: () => {}, // Action à effectuer lorsqu'on clique sur un événement
       child: Container(
         width: 180,
         constraints: const BoxConstraints(minHeight: 150.0), // Taille minimale de l'item
@@ -123,10 +119,11 @@ class _CarouselEventState extends State<CarouselEvent> {
             Column(
               crossAxisAlignment: CrossAxisAlignment.center, // Alignement du contenu
               children: [
+              
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8.0),
                   child: Image.memory(
-                    base64Decode(UtilsFunctions.getCleanImage(image)),
+                    base64Decode(UtilsFunctions.getCleanImage(event.images[0])),
                     width: 130.0,
                     height: 130.0,
                     fit: BoxFit.cover,
@@ -136,7 +133,7 @@ class _CarouselEventState extends State<CarouselEvent> {
                 const SizedBox(height: 10.0),
 
                 Text(
-                  name.length > 30 ? '${name.substring(0, 30)}...' : name, // garde que les 20 premiers caractères du nom de l'événement
+                  event.title.length > 30 ? '${event.title.substring(0, 30)}...' : event.title, // garde que les 20 premiers caractères du nom de l'événement
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 14.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
                 ),
@@ -157,6 +154,7 @@ class _CarouselEventState extends State<CarouselEvent> {
                 ),
               ],
             ),
+
             if (isFavorite) // Si l'événement est en favoris
               Positioned( // Bouton pour enlever l'événement des favoris
                 top: 0,
@@ -164,10 +162,11 @@ class _CarouselEventState extends State<CarouselEvent> {
                 child: IconButton(
                   icon: const Icon(Icons.favorite, color: AppColors.bleuOrleans),
                   onPressed: () { 
-                    _removeFromFavorite(id); // Enlever l'événement des favoris
+                    _removeFromFavorite(event.id); // Enlever l'événement des favoris
                   },
                 ),
               ),
+            
           ],
         ),
       ),
