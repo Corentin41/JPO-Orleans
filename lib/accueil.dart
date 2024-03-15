@@ -1,12 +1,11 @@
+import 'package:app_jpo_orleans/Models/composanteModel.dart';
+import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:app_jpo_orleans/searchpage.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import 'Design/app_colors.dart';
 import 'Design/carousel_composant.dart';
 import 'Design/carousel_event.dart';
-import 'event.dart';
-import 'favorites.dart';
 
 class AccueilScreen extends StatefulWidget { // page d'accueil
   final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
@@ -24,8 +23,38 @@ class _AccueilScreenState extends State<AccueilScreen> {
     Navigator.of(context).push(MaterialPageRoute(builder: (context) => searchpage(jsonData: widget.jsonData,)));
   }
 
+  // Fonction pour parser les composants du JSON
+  List<ComposanteModel> parseListOfComposants(Map<String, dynamic> jsonData) {
+    List<ComposanteModel> composants = [];
+
+    if (jsonData.containsKey('composantes')) {
+      for (var composant in jsonData['composantes']) {
+        composants.add(ComposanteModel.fromJson(composant));
+      }
+    }
+
+    return composants;
+  }
+
+  // Fonction pour parser les événements du JSON
+  List<EventModel> parseListOfEvents(Map<String, dynamic> jsonData) {
+    List<EventModel> events = [];
+
+    if (jsonData.containsKey('evenements')) {
+      for (var event in jsonData['evenements']) {
+        events.add(EventModel.fromJson(event));
+      }
+    }
+
+    return events;
+  }
+
+
   @override
   Widget build(BuildContext context) {
+    List<ComposanteModel> composants = parseListOfComposants(widget.jsonData); // Récupérer les composants du JSON
+    List<EventModel> events = parseListOfEvents(widget.jsonData); // Récupérer les événements du JSON
+
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       home: Scaffold(
@@ -48,7 +77,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
               ),
           
           
-              // 2e enfant : Container avec le carousel des favoris
+              // 2e enfant : Container avec le carousel des Evenements Favoris
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 5.0),
                 child: Column(
@@ -65,7 +94,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                     const SizedBox(height: 10.0),
           
                     // Appel de la classe CarouselEvent pour afficher le carousel des favoris
-                    CarouselEvent(jsonData: widget.jsonData, isFavorite: true),
+                    CarouselEvent(events: events, isFavorite: true),
           
                   ],
                 ),
@@ -73,7 +102,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
           
           
               // 3e enfant : Carousel des Composants
-              CarouselComposant(jsonData: widget.jsonData),
+              CarouselComposant(composants: composants),
           
           
               // 4e enfant : la SearchBar
@@ -85,12 +114,10 @@ class _AccueilScreenState extends State<AccueilScreen> {
                     onPressed: () {
                       _navigateToSearchPage(context);
                     },
-                    icon: Icon(Icons.search),
-                    label: Text('Rechercher...'),
+                    icon: const Icon(Icons.search),
+                    label: const Text('Rechercher...'),
                   )
               ),
-
-
 
             ],
           ),

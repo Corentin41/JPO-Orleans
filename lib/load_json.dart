@@ -9,11 +9,11 @@ class LoadJson{ // Classe pour charger les données du JSON
     final String jsonString = await rootBundle.loadString('assets/json/data.json');
     Map<String, dynamic> map = jsonDecode(jsonString) as Map<String, dynamic>;
     // var composantes = map['composantes']; // variable temporaire pour tester la fonction
-    var events = map['evenements'];
+    // var events = map['evenements'];
 
-    for (var event in events) {
-      print(event['id']);
-    }
+    // for (var event in events) {
+    //   print(event['id']);
+    // }
 
     return map;
   }
