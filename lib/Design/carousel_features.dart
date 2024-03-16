@@ -23,7 +23,7 @@ class CarouselFeatures extends StatelessWidget { // Constructeur d'item pour le 
       child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10.0),
             child: SizedBox( // Conteneur du carousel
-              height: 130,
+              height: 80,
               child: ListView.builder( // Création du carousel
                 scrollDirection: Axis.horizontal, // Defilement horizontal
                 itemCount: listFeatures.length, // Nombre d'items du carousel
@@ -31,9 +31,7 @@ class CarouselFeatures extends StatelessWidget { // Constructeur d'item pour le 
                   // Constructeur des items du carousel
                   return generateCarouselItemFeatures( // Appel de la classe CarouselFeatures
                     listFeatures[index]['type'], // recupere le nom du feature
-                    // TODO
-                    // listFeatures[index]['icon'],
-                    composante.pictures[0],
+                    listFeatures[index]['icon'],
                   );
                 },
               ),
@@ -45,30 +43,24 @@ class CarouselFeatures extends StatelessWidget { // Constructeur d'item pour le 
   }
 
 
-  Widget generateCarouselItemFeatures(String name, String image) {
+  Widget generateCarouselItemFeatures(String name, String nomIcon) {
     Color color = UtilsFunctions.getColorFromJson(composante.color);
 
     return GestureDetector( // Detecte les actions sur ses enfants
       child: Container(
-        width: 100,
+        width: 90,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ClipRRect( // Image du Features
-              borderRadius: BorderRadius.circular(8.0),
-              child: Image.memory(
-                base64Decode(UtilsFunctions.getCleanImage(image)),
-                width: 80.0,
-                height: 80.0,
-                fit: BoxFit.cover,
-                color: color,
-              ),
+            Icon(
+              UtilsFunctions.getIconFromName(nomIcon),
+              color: color,
             ),
             const SizedBox(height: 10.0),
             Flexible(child: Text( // Titre du Features
                 name.length > 30 ? '${name.substring(0, 30)}...' : name, // garde que les 20 premiers caractères du nom du Features
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 14.0, fontWeight: FontWeight.bold, color: color),
+                style: TextStyle(fontSize: 14.0, color: color),
               ),
             )
           ],

@@ -6,6 +6,7 @@ import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Design/image_slider.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 // La page de détail d'une composante
@@ -115,10 +116,10 @@ class _ComposanteState extends State<Composante> {
                                   UtilsFunctions.launchURL(
                                       widget.composante.heroHeading['link']);
                                 },
-                                iconSize: 40,
+                                iconSize: 30,
                                 tooltip: widget.composante.heroHeading['text'],
                                 icon: Icon(
-                                  Icons.cloud_circle_sharp,
+                                  FontAwesomeIcons.globe,
                                   color: color,
                                 ),
                               ),
