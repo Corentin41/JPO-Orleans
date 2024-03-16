@@ -1,6 +1,6 @@
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html2md/html2md.dart' as html2md;
 import 'package:url_launcher/url_launcher.dart';
 
@@ -43,6 +43,68 @@ class UtilsFunctions {
     if (!await launchUrl(Uri.parse(url), mode: LaunchMode.platformDefault)) {
       // TODO : Toast
       throw Exception('Impossible d\'ouvrir $url');
+    }
+  }
+
+  // retourne un objet icon depuis le nom donné dans le JSON
+  static IconData getIconFromName(String name) {
+    switch (name.trim().toLowerCase()) {
+      case 'basketball': // sport
+        return Icons.sports_basketball;
+      case 'book': // bibliotheque
+        return Icons.menu_book;
+      case 'cafe': // collations
+        return Icons.coffee;
+      case 'easel': // innovations
+        return Icons.workspace_premium;
+      case 'glasses': // accès handicapés
+        return Icons.accessible;
+      case 'logo-facebook': // logo facebook
+        return Icons.facebook;
+      case 'musical-notes': // culture
+        return Icons.music_note;
+      case 'people': // assos étudiantes
+        return Icons.people;
+      case 'bicycle': // sport
+        return Icons.directions_bike;
+      case 'car': // parking
+        return Icons.directions_car;
+      case 'desktop': // libre service
+        return Icons.desktop_mac;
+      case 'logo-youtube': // logo youtube
+        return FontAwesomeIcons.youtube;
+      case 'wifi': // wifi gratuit
+        return Icons.wifi;
+      case 'checkmark-circle': // recherche
+        return Icons.science;
+      case 'cog': // ateliers (ex : méca)
+        return Icons.handyman;
+      case 'flask': // ateliers industriels
+        return Icons.precision_manufacturing;
+      case 'school': // niveau etude sup (ex : Bac+2)
+        return Icons.school;
+      case 'camera': // camera
+        return Icons.local_see;
+      case 'logo-instagram': // logo instagram
+        return FontAwesomeIcons.instagram;
+      case 'logo-twitter': // logo twitter/X
+        return FontAwesomeIcons.xTwitter;
+      case 'rose': // écologie
+        return Icons.eco;
+      case 'eye-off': // accès handicapés
+        return Icons.accessible;
+      case 'expand': // orientation
+        return Icons.group;
+      case 'more': // et bien plus encore
+        return Icons.add;
+      case 'home': // résidence étudiante
+        return Icons.home_work;
+      case 'logo-euro': // logo euro
+        return Icons.euro;
+      case 'restaurant': // restaurant crous
+        return Icons.local_restaurant;
+      default:
+        return Icons.crop_original_rounded;
     }
   }
 
