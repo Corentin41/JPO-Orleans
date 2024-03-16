@@ -157,8 +157,8 @@ class _CarouselEventState extends State<CarouselEvent> {
 
             if (isFavorite) // Si l'événement est en favoris
               Positioned( // Bouton pour enlever l'événement des favoris
-                top: 0,
-                right: 30,
+                top: -5,
+                right: 20,
                 child: IconButton(
                   icon: const Icon(Icons.favorite, color: AppColors.bleuOrleans),
                   onPressed: () { 
