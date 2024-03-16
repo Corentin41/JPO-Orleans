@@ -162,7 +162,7 @@ class _searchpageState extends State<searchpage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text("Search Page"),
+        title: const Text("Rechercher"),
       ),
 
       body: Column(

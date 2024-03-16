@@ -1,50 +1,131 @@
 import 'dart:convert';
 
+import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/favorites.dart';
 
-class CarouselEvent extends StatelessWidget {
-  final String name; // nom de l'événement
-  final String image; // image de l'événement
-  final String date; // date de l'événement
-  final int id; // id de l'événement
-  final bool isFavorite; // est-ce que l'événement est en favoris
-  final Function onTap; // action à faire sur l'item
-  final Function onRemoveFavorite; // action à faire pour enlever l'événement des favoris
+class CarouselEvent extends StatefulWidget {
+  final List<EventModel> events; // Liste des événements
+  final bool isFavorite; // Vérifier si l'événement est en favoris
+
 
   const CarouselEvent({
-    required this.name,
-    required this.image,
-    required this.date,
-    required this.id,
+    super.key, 
+    required this.events,
     required this.isFavorite,
-    required this.onTap,
-    required this.onRemoveFavorite,
   });
 
   @override
-  Widget build(BuildContext context) {
+  State<CarouselEvent> createState() => _CarouselEventState();
+}
+
+class _CarouselEventState extends State<CarouselEvent> {
+
+  // Fonction pour enlever un événement des favoris
+  void _removeFromFavorite(int id) {
+    setState(() { // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
+      Favorites.removeFromFavorites(id.toString());
+    });
+  }
+
+  @override
+  Widget build(BuildContext context){
+    return FutureBuilder<List<String>>(
+      future: Favorites.getFavorites(), // Récupérer les favoris depuis SharedPreferences
+      builder: (context, snapshot) {
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          // Afficher un cercle de chargement si les favoris sont en cours de chargement
+          return const CircularProgressIndicator();
+        }
+
+        else if (snapshot.hasError) {
+          // Gérer les erreurs possibles
+          print('Erreur: ${snapshot.error}');
+        }
+
+        else {
+
+          // Si aucun favori n'est trouvé, l'afficher
+          if (snapshot.data?.isEmpty ?? true) {
+            return const Padding(
+              padding: EdgeInsets.all(20.0), 
+              child: Text('Aucun événement en favori')
+            );
+          }
+
+          // Sinon, construire le carousel des favoris en utilisant les ID récupérés
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10.0),
+            child: SizedBox(
+              height: 230,
+              child: ListView.builder(
+                  
+                  scrollDirection: Axis.horizontal, // Faire défiler horizontalement
+                  itemCount: snapshot.data!.length,
+                  itemBuilder: (context, index) {
+            
+                    // Trouver l'événement correspondant à l'ID dans jsonData
+                    // Il faut convertir l'ID en int
+                    final eventId = int.tryParse(snapshot.data?[index] ?? '');
+              
+                    // Verifier si l'ID est valide et si l'événement existe dans les données
+                    if (eventId != null && widget.events.isEmpty == false) {
+                    
+                      // Récupérer les données de l'événement correspondant à l'ID
+                      final EventModel eventData = widget.events.firstWhere((element) => element.id == eventId);
+                         
+                      // Générer l'item du carousel
+                      return generateCarouselItemEvent(
+                        eventData, // Passer l'événement à afficher
+                        widget.isFavorite, // Vérifier si l'événement est en favoris  
+                      );
+              
+                    } 
+              
+                    else {
+                      // Si aucune donnée d'événement n'est trouvée, afficher un message approprié
+                      return Text('Événement introuvable pour l\'ID: $eventId');
+                    }
+              
+                  },
+              
+                ),
+            ),
+          );
+        }
+        return const SizedBox.shrink(); // Retourner un widget vide si aucune donnée n'est trouvée
+      },
+    );
+  }
+
+  // Constructeur d'item pour le carousel
+  Widget generateCarouselItemEvent(EventModel event, bool isFavorite) {
+    final String date = event.time[0]['from']; // Récupérer la date de l'événement
+
     // convertir la date en format "jj/mm/aaaa hh:mm"
     final String dateFormat = "${date.substring(8, 10)}/${date.substring(5, 7)}/${date.substring(0, 4)} ${date.substring(11, 13)}h${date.substring(14, 16)}";
 
     return GestureDetector(
-      onTap: () => onTap(),
+      onTap: () => {}, // Action à effectuer lorsqu'on clique sur un événement
       child: Container(
-        width: 150,
+        width: 180,
         constraints: const BoxConstraints(minHeight: 150.0), // Taille minimale de l'item
         child: Stack( // Stack permet de superposer des widgets
+          alignment: AlignmentDirectional.center,
           children: [
             Column(
               crossAxisAlignment: CrossAxisAlignment.center, // Alignement du contenu
               children: [
+              
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8.0),
                   child: Image.memory(
-                    base64Decode(UtilsFunctions.getCleanImage(image)), // Décoder l'image en base64
-                    width: 100.0,
-                    height: 100.0,
+                    base64Decode(UtilsFunctions.getCleanImage(event.images[0])),
+                    width: 130.0,
+                    height: 130.0,
                     fit: BoxFit.cover,
                   ),
                 ),
@@ -52,7 +133,7 @@ class CarouselEvent extends StatelessWidget {
                 const SizedBox(height: 10.0),
 
                 Text(
-                  name.length > 30 ? '${name.substring(0, 30)}...' : name, // garde que les 20 premiers caractères du nom de l'événement
+                  event.title.length > 30 ? '${event.title.substring(0, 30)}...' : event.title, // garde que les 20 premiers caractères du nom de l'événement
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 14.0, fontWeight: FontWeight.bold, color: AppColors.bleuOrleans),
                 ),
@@ -73,20 +154,23 @@ class CarouselEvent extends StatelessWidget {
                 ),
               ],
             ),
+
             if (isFavorite) // Si l'événement est en favoris
               Positioned( // Bouton pour enlever l'événement des favoris
-                top: -5,
-                right: 20,
+                top: 0,
+                right: 30,
                 child: IconButton(
                   icon: const Icon(Icons.favorite, color: AppColors.bleuOrleans),
                   onPressed: () { 
-                    onRemoveFavorite(id); // Enlever l'événement des favoris
+                    _removeFromFavorite(event.id); // Enlever l'événement des favoris
                   },
                 ),
               ),
+            
           ],
         ),
       ),
     );
   }
+
 }
