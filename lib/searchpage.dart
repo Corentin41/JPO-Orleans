@@ -1,6 +1,8 @@
 import 'dart:convert';
+import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
+import 'package:app_jpo_orleans/favorites.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/event.dart';
@@ -19,8 +21,10 @@ class searchpage extends StatefulWidget {
 }
 
 class _searchpageState extends State<searchpage> {
+  // Déclarations des listes qui vont contenir les composantes et évènements
   List<Map<String, dynamic>> _allComposantes = [];
   List<Map<String, dynamic>> _allEvents = [];
+  // Déclaration de la liste qui va contenir tous les résultats de la recherche
   List<Map<String, dynamic>> _searchTerms = [];
 
 
@@ -63,7 +67,8 @@ class _searchpageState extends State<searchpage> {
             "type": widget.jsonData['evenements'][i]["type"],
             "description": widget.jsonData['evenements'][i]["description"],
             "id": widget.jsonData['evenements'][i]["id"],
-            "composanteID": widget.jsonData['evenements'][i]["composante"],
+            "where": widget.jsonData['evenements'][i]['where'],
+            "composante": widget.jsonData['evenements'][i]["composante"],
             "title": widget.jsonData['evenements'][i]["title"],
             "time": widget.jsonData['evenements'][i]["time"],
             "images": widget.jsonData['evenements'][i]["images"],
@@ -115,47 +120,15 @@ class _searchpageState extends State<searchpage> {
   }
 
 
-  // Modifie la forme de l'image selon le type de résultat
-  avatarDisplay(String elementType, String image) {
+  /*isFavorite(String eventID) {
 
-    // Pour les évènements qui n'ont pas d'images
-    if (image == 'assets/images/logo_univ_orleans.png/') {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(100.0),
-        child: Image.asset(
-          'assets/images/logo_univ_orleans.png',
-          width: 50.0,
-          height: 50.0,
-          fit: BoxFit.cover,
-        ),
-      );
-    }
+    print(eventID);
 
-    // Si l'élément est une composante alors on retourne une image carrée avec bords arrondis
-    if (elementType == 'composante') {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(8.0),
-        child: Image.memory(
-          base64Decode(UtilsFunctions.getCleanImage(image)), // Décoder l'image en base64
-          width: 50.0,
-          height: 50.0,
-          fit: BoxFit.cover,
-        ),
-      );
-    }
-    // Sinon on retourne une image ronde
-    else {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(100.0),
-        child: Image.memory(
-          base64Decode(UtilsFunctions.getCleanImage(image)), // Décoder l'image en base64
-          width: 50.0,
-          height: 50.0,
-          fit: BoxFit.cover,
-        ),
-      );
-    }
-  }
+    //Future<List<String>> favorites = Favorites.getFavorites();
+    //print(favorites.toString());
+    return Icon(Icons.favorite, color: AppColors.bleuOrleans);
+
+  }*/
 
 
   @override
@@ -178,6 +151,8 @@ class _searchpageState extends State<searchpage> {
               autoFocus: true,
               leading: Icon(Icons.search),
               hintText: 'Rechercher',
+
+              // Déclenche la fonction de recherche _searchlist() à chaque modification de recherche
               onChanged: (value) {
                 _searchlist(value);
               },
@@ -234,39 +209,64 @@ class _searchpageState extends State<searchpage> {
 
 
 
-                    // Affiche les résultats de la recherche
+                    // Affiche les résultats de la recherche sous forme de liste
                     child: Card(
                       child: ListTile(
-                        // On adapte la forme de l'image selon le type d'élément
-                        leading: elementType.compareTo(widget.eventString) == 0
-                          // S'il n'y a pas d'image pour cet évènement alors afficher logo université
-                          ? _searchTerms[index]['images'].length == 0
-                            ? avatarDisplay(elementType, 'assets/images/logo_univ_orleans.png/')
-                            : avatarDisplay(elementType, _searchTerms[index]['images'][0])
-                          // Si c'est une composante alors on affiche une image carrée
-                          : avatarDisplay(elementType, _searchTerms[index]['pictures'][0]),
 
-                        // On adapte le titre selon le type d'élément
+                        // Gestion de l'affichage de l'avatar
+                        leading: elementType.compareTo(widget.eventString) == 0
+                          // Vérifier si un évènement possède au moins une image
+                          ? _searchTerms[index]['images'].length == 0
+                            // S'il n'y a pas d'image alors afficher une image par défaut (default_event.jpg)
+                            ? UtilsFunctions.hasImages(elementType, '', 50, 50)
+                            // Sinon utiliser la première image disponible de cet évènement
+                            : UtilsFunctions.hasImages(elementType,  _searchTerms[index]['images'][0], 50, 50)
+                          // Vérifier si une composante possède au moins une image
+                          : _searchTerms[index]['pictures'].length == 0
+                            // S'il n'y a pas d'image alors afficher une image par défaut (default_component.jpg)
+                            ? UtilsFunctions.hasImages(elementType, '', 50, 50)
+                            // Sinon utiliser la première image disponible de cette composante
+                            : UtilsFunctions.hasImages(elementType, _searchTerms[index]['pictures'][0], 50, 50),
+
+
+                        // Gestion de l'affichage du titre
                         title: elementType.compareTo(widget.eventString) == 0
+                            // Si l'élémént est un évènement
                             ? Text(_searchTerms[index]['title'],
                           overflow: TextOverflow.ellipsis,)
+                            // Si l'élémént est une composante
                             : Text(_searchTerms[index]['fullName'],
                           overflow: TextOverflow.ellipsis,),
 
-                        // Si l'élément est un évènement alors on affiche la date en sous-titre
-                        subtitle: elementType.compareTo(widget.eventString) == 0
-                            ? const Text('En cours',
-                          style: TextStyle(color: Colors.orange),)
-                        // Sinon on affiche autre chose...
-                            : Text(_searchTerms[index]['shortName']),
 
-                        // Si l'élément est un évènement alors on peut l'ajouter en favoris
+                        // Gestion de l'affichage de l'état de l'évènement
+                        subtitle: elementType.compareTo(widget.eventString) == 0
+                            // Si l'élément est un évènement alors on affiche la date en sous-titre
+                            ? UtilsFunctions.getEventStatus(_searchTerms[index]['time'])
+                            // Sinon on n'affiche rien
+                            : const Text(''),//Text(_searchTerms[index]['shortName']),
+
+
+                        // Si l'élément est un évènement alors on peut l'ajouter ou le retirer des favoris
+                        /*trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
+                          // On vérifie si l'évènement est en favoris
+                          icon: isFavorite(_searchTerms[index]['id'].toString()),
+                          onPressed: () {
+                            setState(() {
+                              // Ajouter l'évènement aux favoris
+                              Favorites.addToFavorites(_searchTerms[index]['id']);
+                            });
+                          },
+                        )
+                        // Sinon c'est une composante et dans ce cas on ne propose pas l'option des favoris
+                            : null,*/
+
                         trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
                           icon: _searchTerms[index]['isFavorite']
-                          // Si isFavorite est à true alors afficher un coeur plein
-                              ? Icon(Icons.favorite, color: Colors.blueAccent)
-                          // Sinon afficher un coeur vide
-                              : Icon(Icons.favorite_border, color: Colors.blueAccent),
+                              // Si isFavorite est à true alors afficher un coeur plein
+                              ? Icon(Icons.favorite, color: AppColors.bleuOrleans)
+                              // Sinon afficher un coeur vide
+                              : Icon(Icons.favorite_border, color: AppColors.bleuOrleans),
                           onPressed: () {
                             setState(() {
                               // Quand on clique sur l'icone favoris on change la valeur du booléen isFavorite
