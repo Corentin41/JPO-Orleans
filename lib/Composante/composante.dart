@@ -1,20 +1,19 @@
+import 'package:app_jpo_orleans/Composante/composante_events.dart';
 import 'package:app_jpo_orleans/Design/carousel_features.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Design/image_slider.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 // La page de détail d'une composante
 class Composante extends StatefulWidget {
   //final ComposanteModel composante;
   final ComposanteModel composante;
+  final Map<String, dynamic> jsonData;
 
-  const Composante({super.key, required this.composante});
+  const Composante({super.key, required this.composante, required this.jsonData});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -24,7 +23,8 @@ class Composante extends StatefulWidget {
 class _ComposanteState extends State<Composante> {
   @override
   Widget build(BuildContext context) {
-    var markdownData = UtilsFunctions.htmlToMarkdown(widget.composante.description);
+    var markdownData =
+        UtilsFunctions.htmlToMarkdown(widget.composante.description);
     Color color = UtilsFunctions.getColorFromJson(widget.composante.color);
 
     return DefaultTabController(
@@ -36,9 +36,7 @@ class _ComposanteState extends State<Composante> {
             widget.composante.fullName,
             style: const TextStyle(color: Colors.white),
           ),
-          iconTheme: const IconThemeData(
-              color: Colors.white
-          ),
+          iconTheme: const IconThemeData(color: Colors.white),
         ),
         body: Column(
           children: <Widget>[
@@ -133,8 +131,7 @@ class _ComposanteState extends State<Composante> {
                             child: Text(
                               'Descriptif',
                               style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  color: color),
+                                  fontWeight: FontWeight.bold, color: color),
                             ),
                           ),
                           Expanded(
@@ -145,9 +142,8 @@ class _ComposanteState extends State<Composante> {
                         ],
                       ),
                     ),
-                  )
-                  ),
-                  const Center(child: Text('Content of Tab 2')),
+                  )),
+                  ComposanteEvent(color: color, idComposante: widget.composante.id, jsonData: widget.jsonData,),
                   const Center(child: Text('Content of Tab 3')),
                 ],
               ),
