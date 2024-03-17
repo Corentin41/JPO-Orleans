@@ -2,8 +2,8 @@ import 'dart:convert';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:flutter/material.dart';
-import 'package:app_jpo_orleans/event.dart';
-import 'composante.dart';
+import 'package:app_jpo_orleans/Evenement/event.dart';
+import 'Composante/composante.dart';
 
 class searchpage extends StatefulWidget {
   final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
@@ -171,6 +171,7 @@ class _searchpageState extends State<searchpage> {
                           MaterialPageRoute(
                             builder: (context) => Composante(
                               composante: composante,
+                              jsonData: widget.jsonData,
                             ),
                           ),
                         );

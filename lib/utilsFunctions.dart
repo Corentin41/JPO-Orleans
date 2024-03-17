@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html2md/html2md.dart' as html2md;
@@ -44,6 +45,19 @@ class UtilsFunctions {
       // TODO : Toast
       throw Exception('Impossible d\'ouvrir $url');
     }
+  }
+
+  // retourne tous les événements associés à une composante
+  static List<EventModel> getEventsFromComposante(String idComposante, Map<String, dynamic> jsonData) {
+    List<EventModel> res = [];
+    for (var i = 0; i < jsonData['evenements'].length; i++) {
+      // si l'événement fait parti de la composante donnée en paramètre
+      String idCourantCompo = jsonData['evenements'][i]['composante'].toString();
+      if (idCourantCompo.compareTo(idComposante) == 0) {
+        res.add(EventModel.fromJson(jsonData['evenements'][i]));
+      }
+    }
+    return res;
   }
 
   // retourne un objet icon depuis le nom donné dans le JSON
