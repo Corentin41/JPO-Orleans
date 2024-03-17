@@ -1,4 +1,5 @@
 import 'package:app_jpo_orleans/Composante/composante_events.dart';
+import 'package:app_jpo_orleans/Composante/composante_map.dart';
 import 'package:app_jpo_orleans/Design/carousel_features.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:flutter/material.dart';
@@ -144,7 +145,7 @@ class _ComposanteState extends State<Composante> {
                     ),
                   )),
                   ComposanteEvent(color: color, idComposante: widget.composante.id, jsonData: widget.jsonData,),
-                  const Center(child: Text('Content of Tab 3')),
+                  ComposanteMap(color: color, composante: widget.composante, jsonData: widget.jsonData),
                 ],
               ),
             ),
