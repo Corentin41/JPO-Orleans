@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:app_jpo_orleans/Composante/composante_events.dart';
 import 'package:app_jpo_orleans/Composante/composante_map.dart';
 import 'package:app_jpo_orleans/Design/carousel_features.dart';
@@ -41,12 +43,16 @@ class _ComposanteState extends State<Composante> {
         ),
         body: Column(
           children: <Widget>[
-            const ImageSliders(
+            ImageSliders(
               images: [
-                // à modifier pour que ça prenne une liste d'images dans l'image_slider.dart
-                ExactAssetImage('assets/images/logo_univ_orleans.png'),
-                ExactAssetImage('assets/images/image_test.jpg'),
-                ExactAssetImage('assets/images/logo_univ_orleans.png'),
+                if (widget.composante.pictures.isNotEmpty)
+                  for (dynamic img in widget.composante.pictures)
+                    Image.memory(
+                        base64Decode(UtilsFunctions.getCleanImage(img)),
+                        fit: BoxFit.cover,
+                    )
+                else
+                  const ExactAssetImage('assets/images/logo_univ_orleans.png')
               ],
             ),
             TabBar(
