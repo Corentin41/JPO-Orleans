@@ -1,7 +1,8 @@
+import 'dart:convert';
+
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:flutter/material.dart';
-import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Design/image_slider.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
@@ -42,11 +43,16 @@ class _EvenementState extends State<Evenement> {
         ),
         body: Column(
           children: <Widget>[
-            const ImageSliders(
-              images: [ // à modifier pour que ça prenne une liste d'images dans l'image_slider.dart
-                ExactAssetImage('assets/images/logo_univ_orleans.png'),
-                ExactAssetImage('assets/images/image_test.jpg'),
-                ExactAssetImage('assets/images/logo_univ_orleans.png'),
+            ImageSliders(
+              images: [
+                if (widget.event.images.isNotEmpty)
+                  for (dynamic img in widget.event.images)
+                    Image.memory(
+                      base64Decode(UtilsFunctions.getCleanImage(img)),
+                      fit: BoxFit.cover,
+                    )
+                else
+                  const ExactAssetImage('assets/images/logo_univ_orleans.png')
             ],
             ),
             TabBar(

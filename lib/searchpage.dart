@@ -94,12 +94,12 @@ class _searchpageState extends State<searchpage> {
     if (imageType == 'composante') {
       return ClipRRect(
         borderRadius: BorderRadius.circular(8.0),
-        child: Image.asset('assets/images/image_test.jpg'),
+        child: Image.asset('assets/images/logo_univ_orleans.jpg'),
       );
     }
     else {
       return const CircleAvatar(
-          backgroundImage: AssetImage('assets/images/image_test.jpg',
+          backgroundImage: AssetImage('assets/images/logo_univ_orleans.jpg',
           ));
     }
   }
