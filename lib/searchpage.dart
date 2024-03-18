@@ -6,6 +6,7 @@ import 'package:app_jpo_orleans/favorites.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/event.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'composante.dart';
 
 class searchpage extends StatefulWidget {
@@ -21,12 +22,13 @@ class searchpage extends StatefulWidget {
 }
 
 class _searchpageState extends State<searchpage> {
+
   // Déclarations des listes qui vont contenir les composantes et évènements
   List<Map<String, dynamic>> _allComposantes = [];
   List<Map<String, dynamic>> _allEvents = [];
+
   // Déclaration de la liste qui va contenir tous les résultats de la recherche
   List<Map<String, dynamic>> _searchTerms = [];
-
 
   // Rechercher en fonction du nom d'évènement
   void _searchlist(String value) {
@@ -63,7 +65,7 @@ class _searchpageState extends State<searchpage> {
         for (var i = 0; i < widget.jsonData['evenements'].length; i++) {
           _allEvents.add({
             "elementType": widget.eventString,
-            "isFavorite": false, // Par défaut, on ne possède aucun favoris
+            //"isFavorite": false, // Par défaut, on ne possède aucun favoris
             "type": widget.jsonData['evenements'][i]["type"],
             "description": widget.jsonData['evenements'][i]["description"],
             "id": widget.jsonData['evenements'][i]["id"],
@@ -120,15 +122,42 @@ class _searchpageState extends State<searchpage> {
   }
 
 
-  /*isFavorite(String eventID) {
 
-    print(eventID);
+  // Fonction pour vérifier qu'un évènement est en favoris et retourner l'icône correspondant
+  /*static Future<List<String>> _isFavorite(int eventID) async {
+    final favorites = await Favorites.getFavorites();
 
-    //Future<List<String>> favorites = Favorites.getFavorites();
-    //print(favorites.toString());
-    return Icon(Icons.favorite, color: AppColors.bleuOrleans);
-
+    if(favorites.contains(eventID)) {
+      //return event['isFavorite'] = !event['isFavorite'];
+    }
   }*/
+
+  // Fonction pour vérifier qu'un évènement est dans les favoris
+  Future<bool> _isFavorite(int eventID) async {
+    List<String> favorites = await Favorites.getFavorites();
+    print('Favoris : $favorites');
+    // Si l'évènement est dans la liste des favoris
+    if (favorites.contains(eventID.toString())) {
+      return true;
+    }
+    // Sinon
+    return false;
+  }
+
+  // Fonction pour ajouter un évènement aux favoris
+  void _addToFavorite(int id) {
+    setState(() {
+      Favorites.addToFavorites(id.toString());
+    });
+  }
+
+  // Fonction pour enlever un événement des favoris
+  void _removeFromFavorite(int id) {
+    print('remove $id');
+    setState(() { // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
+      Favorites.removeFromFavorites(id.toString());
+    });
+  }
 
 
   @override
@@ -244,24 +273,34 @@ class _searchpageState extends State<searchpage> {
                             // Si l'élément est un évènement alors on affiche la date en sous-titre
                             ? UtilsFunctions.getEventStatus(_searchTerms[index]['time'])
                             // Sinon on n'affiche rien
-                            : const Text(''),//Text(_searchTerms[index]['shortName']),
+                            : const Text(''),
 
 
                         // Si l'élément est un évènement alors on peut l'ajouter ou le retirer des favoris
-                        /*trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
+                        trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
                           // On vérifie si l'évènement est en favoris
-                          icon: isFavorite(_searchTerms[index]['id'].toString()),
+                          icon: _isFavorite(_searchTerms[index]['id']) == 0
+                          // Si l'évènement est en favoris alors afficher un coeur plein
+                              ? Icon(Icons.favorite, color: AppColors.bleuOrleans)
+                          // Sinon afficher un coeur vide
+                              : Icon(Icons.favorite_border, color: AppColors.bleuOrleans),
                           onPressed: () {
                             setState(() {
-                              // Ajouter l'évènement aux favoris
-                              Favorites.addToFavorites(_searchTerms[index]['id']);
+                              // Changer l'état de l'icône des favoris
+                              _isFavorite(_searchTerms[index]['id']) == 0
+                                  // Si l'évènement est dans les favoris alors le retirer
+                                  ? _removeFromFavorite(_searchTerms[index]['id'])
+                                  // Sinon l'ajouter dans les favoris
+                                  : _addToFavorite(_searchTerms[index]['id']);
                             });
                           },
                         )
                         // Sinon c'est une composante et dans ce cas on ne propose pas l'option des favoris
-                            : null,*/
+                            : null,
 
-                        trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
+
+
+                        /*trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
                           icon: _searchTerms[index]['isFavorite']
                               // Si isFavorite est à true alors afficher un coeur plein
                               ? Icon(Icons.favorite, color: AppColors.bleuOrleans)
@@ -275,7 +314,7 @@ class _searchpageState extends State<searchpage> {
                           },
                         )
                         // Sinon on affiche pas l'icône
-                        : null,
+                        : null,*/
                       ),
                     ),
                   );

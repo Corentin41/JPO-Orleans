@@ -200,14 +200,6 @@ class UtilsFunctions {
         );
       }
 
-      // Afficher un évènement terminé
-      if (DateTime.now().isAfter(dateDebut) && DateTime.now().isAfter(dateFin)) {
-        return const Text(
-          'Terminé',
-          style: TextStyle(color: AppColors.rougeEtat),
-        );
-      }
-
       // Afficher un évènement à venir
       if (DateTime.now().isBefore(dateDebut)) {
         return Text(
@@ -218,7 +210,7 @@ class UtilsFunctions {
       }
     }
 
-    // Par défaut afficher un évènement terminé
+    // Sinon afficher un évènement terminé
     return const Text(
       'Terminé',
       style: TextStyle(color: AppColors.rougeEtat),
