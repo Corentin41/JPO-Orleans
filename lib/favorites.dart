@@ -9,6 +9,10 @@ class Favorites{ // Classe pour gerer les favoris
     return prefs.getStringList('favorites') ?? []; // Récupérer les favoris ou une liste vide
   }
 
+  static Future<bool> isFavorite(String componentId) {
+    return getFavorites().then((value) => value.contains(componentId)); // Vérifier si l'event est dans les favoris
+  }
+
   // Ajouter un favori
   static Future<void> addToFavorites(String componentId) async {
     final prefs = await SharedPreferences.getInstance(); // Récupérer les prefs
