@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:ui';
-import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:app_jpo_orleans/Models/BatimentModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
@@ -10,9 +9,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html2md/html2md.dart' as html2md;
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 import 'Design/app_colors.dart';
-import 'Models/eventModel.dart';
 
 /// Classe contenant toutes les fonctions souvent utilisées
 class UtilsFunctions {

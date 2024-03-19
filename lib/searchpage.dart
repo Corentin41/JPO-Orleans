@@ -5,9 +5,6 @@ import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:app_jpo_orleans/favorites.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
-import 'package:app_jpo_orleans/event.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'composante.dart';
 import 'package:app_jpo_orleans/Evenement/event.dart';
 import 'Composante/composante.dart';
 
