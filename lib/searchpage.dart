@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
@@ -110,6 +109,7 @@ class _searchpageState extends State<searchpage> {
             .toLowerCase()
             .contains(value.toString().toLowerCase())).toSet());
 
+        // Pour finir on transforme _searchTerms en une liste
         _searchTerms = _searchTerms.toList();
 
       }
@@ -132,8 +132,8 @@ class _searchpageState extends State<searchpage> {
 
   // Fonction pour enlever un événement des favoris
   void _removeFromFavorite(int id) {
-    print('remove $id');
-    setState(() { // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
+    setState(() {
+      // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
       Favorites.removeFromFavorites(id.toString());
     });
   }
@@ -264,11 +264,12 @@ class _searchpageState extends State<searchpage> {
                           icon: FutureBuilder<bool>(
                             future: _isFavorite(_searchTerms[index]['id'].toString()),
                             builder: (context, snapshot) {
-                              // Afficher un coeur plein si l'évènement est déjà en favoris
+                              // Afficher un loader le temps de récupérer les favoris
                               if (snapshot.connectionState == ConnectionState.waiting) {
                                 return const CircularProgressIndicator();
                               }
                               else {
+                                // Afficher un coeur plein si l'évènement est déjà en favoris
                                 return Icon(
                                   snapshot.data == true ? Icons.favorite : Icons.favorite_border,
                                   color: AppColors.bleuOrleans,
@@ -294,47 +295,6 @@ class _searchpageState extends State<searchpage> {
                         )
                         // Si l'élément n'est pas un évènement alors on n'affiche pas d'icône favoris
                             : null,
-
-
-                        // Si l'élément est un évènement alors on peut l'ajouter ou le retirer des favoris
-                        /*trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
-                          // On vérifie si l'évènement est en favoris
-                          icon: _isFavorite(_searchTerms[index]['id'].toString()) == 0
-                          // Si l'évènement est en favoris alors afficher un coeur plein
-                              ? Icon(Icons.favorite, color: AppColors.bleuOrleans)
-                          // Sinon afficher un coeur vide
-                              : Icon(Icons.favorite_border, color: AppColors.bleuOrleans),
-                          onPressed: () {
-                            setState(() {
-                              // Changer l'état de l'icône des favoris
-                              _isFavorite(_searchTerms[index]['id'].toString()) == 0
-                                  // Si l'évènement est dans les favoris alors le retirer
-                                  ? _removeFromFavorite(_searchTerms[index]['id'])
-                                  // Sinon l'ajouter dans les favoris
-                                  : _addToFavorite(_searchTerms[index]['id']);
-                            });
-                          },
-                        )
-                        // Sinon c'est une composante et dans ce cas on ne propose pas l'option des favoris
-                            : null,*/
-
-
-
-                        /*trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
-                          icon: _searchTerms[index]['isFavorite']
-                              // Si isFavorite est à true alors afficher un coeur plein
-                              ? Icon(Icons.favorite, color: AppColors.bleuOrleans)
-                              // Sinon afficher un coeur vide
-                              : Icon(Icons.favorite_border, color: AppColors.bleuOrleans),
-                          onPressed: () {
-                            setState(() {
-                              // Quand on clique sur l'icône favoris on change la valeur du booléen isFavorite
-                              _searchTerms[index]['isFavorite'] = !_searchTerms[index]['isFavorite'];
-                            });
-                          },
-                        )
-                        // Sinon on affiche pas l'icône
-                        : null,*/
                       ),
                     ),
                   );
