@@ -1,6 +1,7 @@
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:app_jpo_orleans/searchpage.dart';
+import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 
 import 'Design/app_colors.dart';
@@ -23,37 +24,13 @@ class _AccueilScreenState extends State<AccueilScreen> {
     Navigator.of(context).push(MaterialPageRoute(builder: (context) => searchpage(jsonData: widget.jsonData,)));
   }
 
-  // Fonction pour parser les composants du JSON
-  List<ComposanteModel> parseListOfComposants(Map<String, dynamic> jsonData) {
-    List<ComposanteModel> composants = [];
-
-    if (jsonData.containsKey('composantes')) {
-      for (var composant in jsonData['composantes']) {
-        composants.add(ComposanteModel.fromJson(composant));
-      }
-    }
-
-    return composants;
-  }
-
-  // Fonction pour parser les événements du JSON
-  List<EventModel> parseListOfEvents(Map<String, dynamic> jsonData) {
-    List<EventModel> events = [];
-
-    if (jsonData.containsKey('evenements')) {
-      for (var event in jsonData['evenements']) {
-        events.add(EventModel.fromJson(event));
-      }
-    }
-
-    return events;
-  }
+  
 
 
   @override
   Widget build(BuildContext context) {
-    List<ComposanteModel> composants = parseListOfComposants(widget.jsonData); // Récupérer les composants du JSON
-    List<EventModel> events = parseListOfEvents(widget.jsonData); // Récupérer les événements du JSON
+    List<ComposanteModel> composants = UtilsFunctions().parseListOfComposants(widget.jsonData); // Récupérer les composants du JSON
+    List<EventModel> events = UtilsFunctions().parseListOfEvents(widget.jsonData); // Récupérer les événements du JSON
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,

@@ -230,15 +230,15 @@ class _searchpageState extends State<searchpage> {
                           // Vérifier si un évènement possède au moins une image
                           ? _searchTerms[index]['images'].length == 0
                             // S'il n'y a pas d'image alors afficher une image par défaut (default_event.jpg)
-                            ? UtilsFunctions.hasImages(elementType, '', 50, 50)
+                            ? UtilsFunctions.hasImages(elementType, [], 50, 50, 100)
                             // Sinon utiliser la première image disponible de cet évènement
-                            : UtilsFunctions.hasImages(elementType,  _searchTerms[index]['images'][0], 50, 50)
+                            : UtilsFunctions.hasImages(elementType,  _searchTerms[index]['images'], 50, 50, 100)
                           // Vérifier si une composante possède au moins une image
                           : _searchTerms[index]['pictures'].length == 0
                             // S'il n'y a pas d'image alors afficher une image par défaut (default_component.jpg)
-                            ? UtilsFunctions.hasImages(elementType, '', 50, 50)
+                            ? UtilsFunctions.hasImages(elementType, [], 50, 50, 100)
                             // Sinon utiliser la première image disponible de cette composante
-                            : UtilsFunctions.hasImages(elementType, _searchTerms[index]['pictures'][0], 50, 50),
+                            : UtilsFunctions.hasImages(elementType, _searchTerms[index]['pictures'], 50, 50, 100),
 
 
                         // Gestion de l'affichage du titre
@@ -254,7 +254,7 @@ class _searchpageState extends State<searchpage> {
                         // Gestion de l'affichage de l'état de l'évènement
                         subtitle: elementType.compareTo(widget.eventString) == 0
                             // Si l'élément est un évènement alors on affiche la date en sous-titre
-                            ? UtilsFunctions.getEventStatus(_searchTerms[index]['time'])
+                            ? UtilsFunctions.getEventStatus(_searchTerms[index]['time'], 'left', 10)
                             // Sinon on n'affiche rien
                             : const Text(''),
 

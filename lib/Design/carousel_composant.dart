@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
@@ -71,15 +69,9 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ClipRRect( // Image du composant
-              borderRadius: BorderRadius.circular(8.0),
-              child: Image.memory(
-                base64Decode(UtilsFunctions.getCleanImage(composante.pictures[0])),
-                width: 130.0,
-                height: 130.0,
-                fit: BoxFit.cover,
-              ),
-            ),
+            
+            // Afficher les images du composant
+            UtilsFunctions.hasImages("composante", composante.pictures, 130, 130, 8),
 
             const SizedBox(height: 10.0),
             

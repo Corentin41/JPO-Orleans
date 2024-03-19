@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:ui';
+import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:app_jpo_orleans/Models/BatimentModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
@@ -179,29 +180,29 @@ class UtilsFunctions {
   }
 
   // Fonction permettant de gérer le cas où un évènement ne possède pas d'image
-  static Widget hasImages(String elementType, String image, double width, double height) {
+  static Widget hasImages(String elementType, List<dynamic> images, double width, double height, double rondeur) {
 
     // Pour les composantes qui n'ont pas d'images
-    if (image.isEmpty && elementType == 'composante') {
+    if (images.isEmpty && elementType == 'composante') {
       return ClipRRect(
         borderRadius: BorderRadius.circular(8.0),
         child: Image.asset(
           'assets/images/default_component.jpg',
-          width: 50.0,
-          height: 50.0,
+          width: width,
+          height: height,
           fit: BoxFit.cover,
         ),
       );
     }
 
     // Pour les évènements qui n'ont pas d'images
-    if (image.isEmpty && elementType == 'event') {
+    if (images.isEmpty && elementType == 'event') {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(100.0),
+        borderRadius: BorderRadius.circular(rondeur),
         child: Image.asset(
           'assets/images/default_event.jpg',
-          width: 50.0,
-          height: 50.0,
+          width: width,
+          height: height,
           fit: BoxFit.cover,
         ),
       );
@@ -212,9 +213,9 @@ class UtilsFunctions {
       return ClipRRect(
         borderRadius: BorderRadius.circular(8.0),
         child: Image.memory(
-          base64Decode(getCleanImage(image)), // Décoder l'image en base64
-          width: 50.0,
-          height: 50.0,
+          base64Decode(getCleanImage(images[0])), // Décoder l'image en base64
+          width: width,
+          height: height,
           fit: BoxFit.cover,
         ),
       );
@@ -223,11 +224,11 @@ class UtilsFunctions {
     // Sinon c'est un évènement et on retourne une image ronde
     if (elementType == 'event') {
       return ClipRRect(
-        borderRadius: BorderRadius.circular(100.0),
+        borderRadius: BorderRadius.circular(rondeur),
         child: Image.memory(
-          base64Decode(getCleanImage(image)), // Décoder l'image en base64
-          width: 50.0,
-          height: 50.0,
+          base64Decode(getCleanImage(images[0])), // Décoder l'image en base64
+          width: width,
+          height: height,
           fit: BoxFit.cover,
         ),
       );
@@ -235,11 +236,11 @@ class UtilsFunctions {
 
     // Cas de base : afficher le logo de l'université d'Orléans
     return ClipRRect(
-      borderRadius: BorderRadius.circular(100.0),
+      borderRadius: BorderRadius.circular(rondeur),
       child: Image.asset(
         'assets/images/logo_univ_orleans.jpg',
-        width: 50.0,
-        height: 50.0,
+        width: width,
+        height: height,
         fit: BoxFit.cover,
       ),
     );
@@ -247,7 +248,7 @@ class UtilsFunctions {
   }
 
   // Fonction permettant d'afficher l'état d'un évènement (date / En cours / Terminé)
-  static Widget getEventStatus(List<dynamic> timeList) {
+  static Widget getEventStatus(List<dynamic> timeList, String alignement, double size) {
 
     // Boucler sur toutes les dates de l'évènement
     for (int i = 0; i < timeList.length; i++) {
@@ -258,9 +259,10 @@ class UtilsFunctions {
 
       // Afficher un évènement en cours
       if (DateTime.now().isAfter(dateDebut) && DateTime.now().isBefore(dateFin)) {
-        return const Text(
+        return Text(
           'En cours',
-          style: TextStyle(color: AppColors.orangeEtat),
+          textAlign: alignement == 'center' ? TextAlign.center : TextAlign.left,
+          style: TextStyle(fontSize: size, color: AppColors.orangeEtat),
         );
       }
 
@@ -269,17 +271,44 @@ class UtilsFunctions {
         return Text(
           //formatDate(dateDebut.toString()),
           'Le ${dateDebut.day}/${dateDebut.month}/${dateDebut.year} à ${dateDebut.hour} h ${dateDebut.minute}',
-          style: TextStyle(color: AppColors.bleuOrleans),
+          textAlign: alignement == 'center' ? TextAlign.center : TextAlign.left,
+          style: TextStyle(fontSize: size, color: AppColors.bleuOrleans),
         );
       }
     }
 
     // Sinon afficher un évènement terminé
-    return const Text(
+    return Text(
       'Terminé',
-      style: TextStyle(color: AppColors.rougeEtat),
+      textAlign: TextAlign.center,
+      style: TextStyle(fontSize: size, color: AppColors.rougeEtat),
     );
   }
 
+  // Fonction pour parser les composants du JSON
+  List<ComposanteModel> parseListOfComposants(Map<String, dynamic> jsonData) {
+    List<ComposanteModel> composants = [];
+
+    if (jsonData.containsKey('composantes')) {
+      for (var composant in jsonData['composantes']) {
+        composants.add(ComposanteModel.fromJson(composant));
+      }
+    }
+
+    return composants;
+  }
+
+  // Fonction pour parser les événements du JSON
+  List<EventModel> parseListOfEvents(Map<String, dynamic> jsonData) {
+    List<EventModel> events = [];
+
+    if (jsonData.containsKey('evenements')) {
+      for (var event in jsonData['evenements']) {
+        events.add(EventModel.fromJson(event));
+      }
+    }
+
+    return events;
+  }
 
 }
