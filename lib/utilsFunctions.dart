@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:ui';
+import 'package:flutter/cupertino.dart';
 import 'package:app_jpo_orleans/Models/BatimentModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:flutter/material.dart';
@@ -7,6 +9,7 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html2md/html2md.dart' as html2md;
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'Design/app_colors.dart';
 
 /// Classe contenant toutes les fonctions souvent utilisées
 class UtilsFunctions {
@@ -174,5 +177,109 @@ class UtilsFunctions {
         return Icons.crop_original_rounded;
     }
   }
+
+  // Fonction permettant de gérer le cas où un évènement ne possède pas d'image
+  static Widget hasImages(String elementType, String image, double width, double height) {
+
+    // Pour les composantes qui n'ont pas d'images
+    if (image.isEmpty && elementType == 'composante') {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8.0),
+        child: Image.asset(
+          'assets/images/default_component.jpg',
+          width: 50.0,
+          height: 50.0,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    // Pour les évènements qui n'ont pas d'images
+    if (image.isEmpty && elementType == 'event') {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(100.0),
+        child: Image.asset(
+          'assets/images/default_event.jpg',
+          width: 50.0,
+          height: 50.0,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    // Si l'élément est une composante alors on retourne une image carrée avec bords arrondis
+    if (elementType == 'composante') {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(8.0),
+        child: Image.memory(
+          base64Decode(getCleanImage(image)), // Décoder l'image en base64
+          width: 50.0,
+          height: 50.0,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    // Sinon c'est un évènement et on retourne une image ronde
+    if (elementType == 'event') {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(100.0),
+        child: Image.memory(
+          base64Decode(getCleanImage(image)), // Décoder l'image en base64
+          width: 50.0,
+          height: 50.0,
+          fit: BoxFit.cover,
+        ),
+      );
+    }
+
+    // Cas de base : afficher le logo de l'université d'Orléans
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(100.0),
+      child: Image.asset(
+        'assets/images/logo_univ_orleans.jpg',
+        width: 50.0,
+        height: 50.0,
+        fit: BoxFit.cover,
+      ),
+    );
+
+  }
+
+  // Fonction permettant d'afficher l'état d'un évènement (date / En cours / Terminé)
+  static Widget getEventStatus(List<dynamic> timeList) {
+
+    // Boucler sur toutes les dates de l'évènement
+    for (int i = 0; i < timeList.length; i++) {
+
+      // Récupérer la date de début et la date de fin de chaque évènement
+      DateTime dateDebut = DateTime.parse(timeList[i]['from']);
+      DateTime dateFin = DateTime.parse(timeList[i]['to']);
+
+      // Afficher un évènement en cours
+      if (DateTime.now().isAfter(dateDebut) && DateTime.now().isBefore(dateFin)) {
+        return const Text(
+          'En cours',
+          style: TextStyle(color: AppColors.orangeEtat),
+        );
+      }
+
+      // Afficher un évènement à venir
+      if (DateTime.now().isBefore(dateDebut)) {
+        return Text(
+          //formatDate(dateDebut.toString()),
+          'Le ${dateDebut.day}/${dateDebut.month}/${dateDebut.year} à ${dateDebut.hour} h ${dateDebut.minute}',
+          style: TextStyle(color: AppColors.bleuOrleans),
+        );
+      }
+    }
+
+    // Sinon afficher un évènement terminé
+    return const Text(
+      'Terminé',
+      style: TextStyle(color: AppColors.rougeEtat),
+    );
+  }
+
 
 }

@@ -12,10 +12,12 @@ class Favorites{ // Classe pour gerer les favoris
   // Ajouter un favori
   static Future<void> addToFavorites(String componentId) async {
     final prefs = await SharedPreferences.getInstance(); // Récupérer les prefs
-    List<String> favorites = await getFavorites(); // Récupérer les 
-    
-    favorites.add(componentId); // Ajouter l'event des favoris
-    
+    List<String> favorites = await getFavorites(); // Récupérer les favoris
+
+    if(!favorites.contains(componentId)) {
+      favorites.add(componentId); // Ajouter l'event des favoris
+    }
+
     await prefs.setStringList('favorites', favorites); // Sauvegarder les favoris
   }
 
