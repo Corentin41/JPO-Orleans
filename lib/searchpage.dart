@@ -8,6 +8,8 @@ import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/event.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'composante.dart';
+import 'package:app_jpo_orleans/Evenement/event.dart';
+import 'Composante/composante.dart';
 
 class searchpage extends StatefulWidget {
   final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
@@ -187,9 +189,11 @@ class _searchpageState extends State<searchpage> {
                       if (elementType.compareTo(widget.eventString) == 0) {
                         final eventData = _searchTerms[index];
                         final EventModel event = EventModel.fromJson(eventData);
+
                         var composanteJson = widget.jsonData['composantes'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
                         composanteJson ??= widget.jsonData['accueil'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
                         final composante = ComposanteModel.fromJson(composanteJson);
+
                         Navigator.push(
                           context,
                           MaterialPageRoute(
@@ -205,11 +209,13 @@ class _searchpageState extends State<searchpage> {
                       else {
                         final composanteData = _searchTerms[index];
                         final ComposanteModel composante = ComposanteModel.fromJson(composanteData);
+
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => Composante(
                               composante: composante,
+                              jsonData: widget.jsonData,
                             ),
                           ),
                         );

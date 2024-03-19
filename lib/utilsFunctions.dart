@@ -2,9 +2,13 @@ import 'dart:convert';
 import 'dart:ui';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:app_jpo_orleans/Models/BatimentModel.dart';
+import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html2md/html2md.dart' as html2md;
+import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'Design/app_colors.dart';
@@ -50,6 +54,69 @@ class UtilsFunctions {
       // TODO : Toast
       throw Exception('Impossible d\'ouvrir $url');
     }
+  }
+
+  // retourne tous les événements associés à une composante
+  static List<EventModel> getEventsFromComposante(String idComposante, Map<String, dynamic> jsonData) {
+    List<EventModel> res = [];
+    for (var i = 0; i < jsonData['evenements'].length; i++) {
+      // si l'événement fait parti de la composante donnée en paramètre
+      String idCourantCompo = jsonData['evenements'][i]['composante'].toString();
+      if (idCourantCompo.compareTo(idComposante) == 0) {
+        res.add(EventModel.fromJson(jsonData['evenements'][i]));
+      }
+    }
+    return res;
+  }
+
+  // créé un marker d'une certaine couleur et à une certaine coord
+  static Marker createMarkerFromCoordinates(double lat, double long, Color color) {
+    return Marker(
+      point: LatLng(lat, long),
+      child: Icon(
+        Icons.location_on,
+        color: color,
+        size: 35,
+      ),
+    );
+  }
+
+  // retourne le batiment correspondant à son id
+  static BatimentModel getBatimentById(int id, Map<String, dynamic> jsonData) {
+    for (var i = 0; i < jsonData['batiments'].length; i++) {
+      if (jsonData['batiments'][i]['id'] == id) {
+        return BatimentModel.fromJson(jsonData['batiments'][i]);
+      }
+    }
+    throw Exception('Batiment inconnu en BDD');
+  }
+
+  // retourne la latitude d'un Event
+  static double getLat(EventModel event, Map<String, dynamic> jsonData) {
+    return double.parse(getBatimentById(int.parse(event.where['id']), jsonData).lat);
+  }
+
+  // retourne la longitude d'un Event
+  static double getLng(EventModel event, Map<String, dynamic> jsonData) {
+    return double.parse(getBatimentById(int.parse(event.where['id']), jsonData).lng);
+  }
+
+  // retourne la moyenne des latitudes pour connaitre positionnement du initialCenter
+  static double getMoyLat(List<EventModel> list, Map<String, dynamic> jsonData) {
+    double res = 0.0;
+    for (EventModel event in list) {
+      res += getLat(event, jsonData);
+    }
+    return res / list.length;
+  }
+
+  // retourne la moyenne des longitudes pour connaitre positionnement du initialCenter
+  static double getMoyLng(List<EventModel> list, Map<String, dynamic> jsonData) {
+    double res = 0.0;
+    for (EventModel event in list) {
+      res += getLng(event, jsonData);
+    }
+    return res / list.length;
   }
 
   // retourne un objet icon depuis le nom donné dans le JSON
