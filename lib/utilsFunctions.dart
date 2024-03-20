@@ -24,17 +24,35 @@ class UtilsFunctions {
     return html2md.convert(html);
   }
 
+  static Color getStatusColor(String fromDateStr, String toDateStr) {
+    DateTime fromDate = DateTime.parse(fromDateStr);
+    DateTime toDate = DateTime.parse(toDateStr);
+    DateTime now = DateTime.now();
+
+    if (now.isBefore(fromDate)) {
+      return Colors.green; // À venir
+    } else if (now.isAfter(toDate)) {
+      return Colors.red; // Passé
+    } else {
+      return Colors.orange; // En cours
+    }
+  }
+
   // converti une date complete au format "jj/MM à HH/mm"
-  static String formatDate(String dateStr) {
+  static String formatDate(String dateStr, String dateStrTo) {
     // Parse the date string into a DateTime object.
     DateTime dateTime = DateTime.parse(dateStr);
+    DateTime dateTimeTo = DateTime.parse(dateStrTo);
     // Extract the parts of the DateTime object.
     String month = dateTime.month.toString().padLeft(2, '0');
     String day = dateTime.day.toString().padLeft(2, '0');
     String hour = dateTime.hour.toString().padLeft(2, '0');
     String minute = dateTime.minute.toString().padLeft(2, '0');
+    
+    String hourTo = dateTimeTo.hour.toString().padLeft(2, '0');
+    String minuteTo = dateTimeTo.minute.toString().padLeft(2, '0');
     // Construct the new date format.
-    String newFormat = "$day/$month à ${hour}h$minute";
+    String newFormat = "$day/$month de ${hour}h$minute à ${hourTo}h$minuteTo";
     return newFormat;
   }
 

@@ -197,6 +197,7 @@ class _searchpageState extends State<searchpage> {
                             builder: (context) => Evenement(
                               event : event,
                               composante: composante,
+                              jsonData: widget.jsonData,
                             ),
                           ),
                         );
