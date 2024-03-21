@@ -84,15 +84,17 @@ class _AccueilScreenState extends State<AccueilScreen> {
           
               // 4e enfant : la SearchBar
               Container(
-                  width: 200, height: 50,
+                  width: double.maxFinite, height: 60,
                   margin: const EdgeInsets.all(10),
                   padding: const EdgeInsets.all(10),
                   child: ElevatedButton.icon(
                     onPressed: () {
+                      // Se rendre sur la page SearchPage
                       _navigateToSearchPage(context);
                     },
-                    icon: const Icon(Icons.search),
-                    label: const Text('Rechercher...'),
+                    icon: const Icon(Icons.search, color: AppColors.bleuOrleans,),
+                    label: const Text('Rechercher...',
+                        style: TextStyle(color: AppColors.bleuOrleans)),
                   )
               ),
 
