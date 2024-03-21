@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
@@ -31,7 +29,38 @@ class _CarouselEventState extends State<CarouselEvent> {
   }
 
   @override
-  Widget build(BuildContext context){
+  Widget build(BuildContext context) {
+    if (widget.isFavorite) { // Si l'événement est en favoris
+      return carouselEventsWithFavoris(widget.events);
+    }
+    return carouselEvents(widget.events);
+  }
+
+  // Constructeur du carousel des événements non favoris
+  Widget carouselEvents(List<EventModel> events) {
+    if (events.isEmpty) {
+      return const Padding(
+          padding: EdgeInsets.all(20.0),
+          child: Text('Aucun événement en favori')
+        );
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 10.0),
+      child: SizedBox(
+        height: 230,
+        child: ListView.builder(
+          scrollDirection: Axis.horizontal,
+          itemCount: events.length,
+          itemBuilder: (context, index) {
+            return generateCarouselItemEvent(events[index], false);
+          },
+        ),
+      )
+    );
+  }
+
+  // Constructeur du carousel des événements en favoris
+  Widget carouselEventsWithFavoris(List<EventModel> events){
     return FutureBuilder<List<String>>(
       future: Favorites.getFavorites(), // Récupérer les favoris depuis SharedPreferences
       builder: (context, snapshot) {
@@ -72,16 +101,13 @@ class _CarouselEventState extends State<CarouselEvent> {
                     final eventId = int.tryParse(snapshot.data?[index] ?? '');
               
                     // Verifier si l'ID est valide et si l'événement existe dans les données
-                    if (eventId != null && widget.events.isEmpty == false) {
+                    if (eventId != null && events.isEmpty == false) {
                     
                       // Récupérer les données de l'événement correspondant à l'ID
-                      final EventModel eventData = widget.events.firstWhere((element) => element.id == eventId);
+                      final EventModel eventData = events.firstWhere((element) => element.id == eventId);
                          
                       // Générer l'item du carousel
-                      return generateCarouselItemEvent(
-                        eventData, // Passer l'événement à afficher
-                        widget.isFavorite, // Vérifier si l'événement est en favoris  
-                      );
+                      return generateCarouselItemEvent(eventData, true);
               
                     } 
               
@@ -103,10 +129,6 @@ class _CarouselEventState extends State<CarouselEvent> {
 
   // Constructeur d'item pour le carousel
   Widget generateCarouselItemEvent(EventModel event, bool isFavorite) {
-    final String date = event.time[0]['from']; // Récupérer la date de l'événement
-
-    // convertir la date en format "jj/mm/aaaa hh:mm"
-    final String dateFormat = "${date.substring(8, 10)}/${date.substring(5, 7)}/${date.substring(0, 4)} ${date.substring(11, 13)}h${date.substring(14, 16)}";
 
     return GestureDetector(
       onTap: () => {}, // Action à effectuer lorsqu'on clique sur un événement
@@ -120,15 +142,8 @@ class _CarouselEventState extends State<CarouselEvent> {
               crossAxisAlignment: CrossAxisAlignment.center, // Alignement du contenu
               children: [
               
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8.0),
-                  child: Image.memory(
-                    base64Decode(UtilsFunctions.getCleanImage(event.images[0])),
-                    width: 130.0,
-                    height: 130.0,
-                    fit: BoxFit.cover,
-                  ),
-                ),
+                // Afficher les images de l'événement
+                UtilsFunctions.hasImages("event", event.images, 130, 130, 8),
 
                 const SizedBox(height: 10.0),
 
@@ -140,18 +155,9 @@ class _CarouselEventState extends State<CarouselEvent> {
 
                 const SizedBox(height: 5.0),
 
-                Text(
-                  // afficher la date si elle est à venir, "en cours" si elle est en cours et "terminé" si elle est passée
-                  DateTime.parse(date).isBefore(DateTime.now()) ? "Terminé" : DateTime.parse(date).isAtSameMomentAs(DateTime.now()) ? "En cours" : dateFormat,
-                  textAlign: TextAlign.center,
-                  //style: const TextStyle(fontSize: 12.0, color: AppColors.bleuOrleans),
-                  //si la date est passée on affiche "terminé" en la couleur rougeEtat, si la date est en cours on affiche "en cours" en la couleur orangeEtat, sinon on affiche la date en bleuOrleans
-                  style: TextStyle(
-                    fontSize: 12.0,
-                    // la couleur de la date dépend de la date
-                    color: DateTime.parse(date).isBefore(DateTime.now()) ? AppColors.rougeEtat : DateTime.parse(date).isAtSameMomentAs(DateTime.now()) ? AppColors.orangeEtat : AppColors.bleuOrleans,
-                  ),
-                ),
+                // Afficher le statut de l'événement
+                UtilsFunctions.getEventStatus(event.time, 'center', 12),
+                
               ],
             ),
 
