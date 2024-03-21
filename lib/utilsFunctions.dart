@@ -17,7 +17,9 @@ class UtilsFunctions {
 
   // Enlève le début de la chaîne de l'image
   static String getCleanImage(String image) {
-    return image.replaceFirst(RegExp('data:image\\/jpeg;base64,'), '');
+    String res = image.replaceFirst(RegExp('data:image\\/jpeg;base64,'), '');
+    res = res.replaceFirst(RegExp('data:image\\/jpg;base64,'), '');
+    return res.replaceFirst(RegExp('data:image\\/png;base64,'), '');
   }
 
   // converti du texte HTML en markdown
