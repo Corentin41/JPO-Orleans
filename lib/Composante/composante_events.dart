@@ -35,7 +35,7 @@ class _ComposantEventState extends State<ComposanteEvent> {
                 style: TextStyle(
                     fontWeight: FontWeight.bold, color: widget.color),
               ),
-              CarouselEvent(events: events, isFavorite: false),
+              CarouselEvent(events: events, isFavorite: false, jsonData: widget.jsonData),
             ],
           ),
         ),

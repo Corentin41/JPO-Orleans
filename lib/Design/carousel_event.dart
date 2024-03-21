@@ -1,3 +1,5 @@
+import 'package:app_jpo_orleans/Evenement/event.dart';
+import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
@@ -7,12 +9,14 @@ import 'package:app_jpo_orleans/favorites.dart';
 class CarouselEvent extends StatefulWidget {
   final List<EventModel> events; // Liste des événements
   final bool isFavorite; // Vérifier si l'événement est en favoris
+  final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
 
 
   const CarouselEvent({
     super.key, 
     required this.events,
     required this.isFavorite,
+    required this.jsonData
   });
 
   @override
@@ -31,17 +35,17 @@ class _CarouselEventState extends State<CarouselEvent> {
   @override
   Widget build(BuildContext context) {
     if (widget.isFavorite) { // Si l'événement est en favoris
-      return carouselEventsWithFavoris(widget.events);
+      return carouselEventsWithFavoris(widget.events, widget.jsonData);
     }
-    return carouselEvents(widget.events);
+    return carouselEvents(widget.events, widget.jsonData);
   }
 
   // Constructeur du carousel des événements non favoris
-  Widget carouselEvents(List<EventModel> events) {
+  Widget carouselEvents(List<EventModel> events, Map<String, dynamic> jsonData) {
     if (events.isEmpty) {
       return const Padding(
           padding: EdgeInsets.all(20.0),
-          child: Text('Aucun événement en favori')
+          child: Text('Aucun événement pour cette composante')
         );
     }
     return Padding(
@@ -52,7 +56,7 @@ class _CarouselEventState extends State<CarouselEvent> {
           scrollDirection: Axis.horizontal,
           itemCount: events.length,
           itemBuilder: (context, index) {
-            return generateCarouselItemEvent(events[index], false);
+            return generateCarouselItemEvent(events[index], false, jsonData);
           },
         ),
       )
@@ -60,7 +64,7 @@ class _CarouselEventState extends State<CarouselEvent> {
   }
 
   // Constructeur du carousel des événements en favoris
-  Widget carouselEventsWithFavoris(List<EventModel> events){
+  Widget carouselEventsWithFavoris(List<EventModel> events, Map<String, dynamic> jsonData){
     return FutureBuilder<List<String>>(
       future: Favorites.getFavorites(), // Récupérer les favoris depuis SharedPreferences
       builder: (context, snapshot) {
@@ -107,7 +111,7 @@ class _CarouselEventState extends State<CarouselEvent> {
                       final EventModel eventData = events.firstWhere((element) => element.id == eventId);
                          
                       // Générer l'item du carousel
-                      return generateCarouselItemEvent(eventData, true);
+                      return generateCarouselItemEvent(eventData, true, jsonData);
               
                     } 
               
@@ -128,10 +132,26 @@ class _CarouselEventState extends State<CarouselEvent> {
   }
 
   // Constructeur d'item pour le carousel
-  Widget generateCarouselItemEvent(EventModel event, bool isFavorite) {
+  Widget generateCarouselItemEvent(EventModel event, bool isFavorite, Map<String, dynamic> jsonData) {
+
+    // Récupérer les données de la composante correspondant à l'événement
+    var composanteJson = jsonData['composantes'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
+    composanteJson ??= jsonData['accueil'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
+    final composante = ComposanteModel.fromJson(composanteJson);
 
     return GestureDetector(
-      onTap: () => {}, // Action à effectuer lorsqu'on clique sur un événement
+      onTap: () => {
+        Navigator.push( // Naviguer vers la page de l'événement
+          context,
+          MaterialPageRoute(
+            builder: (context) => Evenement(
+              event : event,
+              composante: composante,
+              jsonData: jsonData,
+            ),
+          ),
+        )
+      },
       child: Container(
         width: 180,
         constraints: const BoxConstraints(minHeight: 150.0), // Taille minimale de l'item
