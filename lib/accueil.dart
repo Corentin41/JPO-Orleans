@@ -71,7 +71,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                     const SizedBox(height: 10.0),
           
                     // Appel de la classe CarouselEvent pour afficher le carousel des favoris
-                    CarouselEvent(events: events, isFavorite: true),
+                    CarouselEvent(events: events, isFavorite: true, jsonData: widget.jsonData),
           
                   ],
                 ),
@@ -79,7 +79,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
           
           
               // 3e enfant : Carousel des Composants
-              CarouselComposant(composants: composants),
+              CarouselComposant(composants: composants, jsonData: widget.jsonData),
           
           
               // 4e enfant : la SearchBar

@@ -12,12 +12,15 @@ import 'package:app_jpo_orleans/favorites.dart';
 
 // La page de détail de l'événement
 class Evenement extends StatefulWidget {
-
   final EventModel event;
   final ComposanteModel composante;
   final Map<String, dynamic> jsonData;
 
-  const Evenement({super.key, required this.event, required this.composante, required this.jsonData});
+  const Evenement(
+      {super.key,
+      required this.event,
+      required this.composante,
+      required this.jsonData});
 
   @override
   // ignore: library_private_types_in_public_api
@@ -25,17 +28,15 @@ class Evenement extends StatefulWidget {
 }
 
 class _EvenementState extends State<Evenement> {
-
   @override
   Widget build(BuildContext context) {
     Color color = UtilsFunctions.getColorFromJson(widget.composante.color);
 
     var markdownData = UtilsFunctions.htmlToMarkdown(widget.event.description);
 
-    final List<Map<String, dynamic>> eventDates = widget.event.time.map((e) => {
-      'from': e['from'],
-      'to': e['to']
-    }).toList();
+    final List<Map<String, dynamic>> eventDates = widget.event.time
+        .map((e) => {'from': e['from'], 'to': e['to']})
+        .toList();
 
     return DefaultTabController(
       length: 2,
@@ -50,9 +51,11 @@ class _EvenementState extends State<Evenement> {
             IconButton(
               onPressed: () {
                 setState(() {
-                  Favorites.isFavorite(widget.event.id.toString()).then((value) {
+                  Favorites.isFavorite(widget.event.id.toString())
+                      .then((value) {
                     if (value == true) {
-                      Favorites.removeFromFavorites(widget.event.id.toString()).then((_) {
+                      Favorites.removeFromFavorites(widget.event.id.toString())
+                          .then((_) {
                         showDialog(
                           context: context,
                           builder: (BuildContext context) {
@@ -61,7 +64,9 @@ class _EvenementState extends State<Evenement> {
                               content: const Text(
                                 'L\'événement a été retiré de vos favoris',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 16), // Modifier la taille de la police
+                                style: TextStyle(
+                                    fontSize:
+                                        16), // Modifier la taille de la police
                               ),
                               actions: [
                                 Center(
@@ -78,7 +83,8 @@ class _EvenementState extends State<Evenement> {
                         );
                       });
                     } else {
-                      Favorites.addToFavorites(widget.event.id.toString()).then((_) {
+                      Favorites.addToFavorites(widget.event.id.toString())
+                          .then((_) {
                         showDialog(
                           context: context,
                           builder: (BuildContext context) {
@@ -87,7 +93,9 @@ class _EvenementState extends State<Evenement> {
                               content: const Text(
                                 'L\'événement a été ajouté à vos favoris',
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 16), // Modifier la taille de la police
+                                style: TextStyle(
+                                    fontSize:
+                                        16), // Modifier la taille de la police
                               ),
                               actions: [
                                 Center(
@@ -116,7 +124,9 @@ class _EvenementState extends State<Evenement> {
                   } else {
                     // Utiliser l'icône appropriée en fonction de la valeur résolue du Future
                     return Icon(
-                      snapshot.data == true ? Icons.favorite : Icons.favorite_border,
+                      snapshot.data == true
+                          ? Icons.favorite
+                          : Icons.favorite_border,
                       color: Colors.white,
                     );
                   }
@@ -136,8 +146,8 @@ class _EvenementState extends State<Evenement> {
                       fit: BoxFit.cover,
                     )
                 else
-                  const ExactAssetImage('assets/images/logo_univ_orleans.png')
-            ],
+                  const ExactAssetImage('assets/images/default_event.jpg')
+              ],
             ),
             TabBar(
               labelColor: color,
@@ -145,7 +155,8 @@ class _EvenementState extends State<Evenement> {
               indicatorColor: color,
               tabs: const [
                 Tab(
-                  icon: Icon(Icons.info), // Utilisez Icons.info_outline pour une autre variante.
+                  icon: Icon(Icons
+                      .info), // Utilisez Icons.info_outline pour une autre variante.
                   text: 'Informations',
                 ),
                 Tab(
@@ -158,124 +169,141 @@ class _EvenementState extends State<Evenement> {
               child: TabBarView(
                 children: [
                   Center(
-                    child: Card(
-                      margin: const EdgeInsets.all(8.0),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16.0),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Chip(
-                                      label: Text('Type : ${widget.event.type}', style: const TextStyle(color: Colors.white)),
-                                      side: BorderSide(color: color),
-                                      backgroundColor: color,
-                                    ),
-                                  ],
-                                ),
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Chip(
-                                      label: Text('Le ${UtilsFunctions.formatDate(widget.event.time[0]['from'], widget.event.time[0]['to'])}', style: const TextStyle(color: Colors.white)),
-                                      side: BorderSide(color: color),
-                                      backgroundColor: color,
-                                    ),
-                                    FloatingActionButton(
-                                      onPressed: () {
-                                        showDialog(
-                                          context: context,
-                                          builder: (BuildContext context) {
-                                            return AlertDialog(
-                                              title: Text('Toutes les dates'),
-                                              content: widget.event.time.isNotEmpty
-                                                  ? Column(
-                                                      mainAxisSize: MainAxisSize.min,
-                                                      children: [
-                                                        for (var date in eventDates)
-                                                          ListTile(
-                                                            title: Text(
-                                                              'Le ${UtilsFunctions.formatDate(date['from']!, date['to']!)}',
-                                                              style: TextStyle(
-                                                                color: UtilsFunctions.getStatusColor(date['from']!, date['to']!)
+                      child: Card(
+                    margin: const EdgeInsets.all(8.0),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Chip(
+                                    label: Text('Type : ${widget.event.type}',
+                                        style: const TextStyle(
+                                            color: Colors.white)),
+                                    side: BorderSide(color: color),
+                                    backgroundColor: color,
+                                  ),
+                                ],
+                              ),
+                              Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  Chip(
+                                    label: Text(
+                                        'Le ${UtilsFunctions.formatDate(widget.event.time[0]['from'], widget.event.time[0]['to'])}',
+                                        style: const TextStyle(
+                                            color: Colors.white)),
+                                    side: BorderSide(color: color),
+                                    backgroundColor: color,
+                                  ),
+                                  FloatingActionButton(
+                                    onPressed: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (BuildContext context) {
+                                          return AlertDialog(
+                                            title:
+                                                const Text('Toutes les dates'),
+                                            content:
+                                                widget.event.time.isNotEmpty
+                                                    ? Column(
+                                                        mainAxisSize:
+                                                            MainAxisSize.min,
+                                                        children: [
+                                                          for (var date
+                                                              in eventDates)
+                                                            ListTile(
+                                                              title: Text(
+                                                                'Le ${UtilsFunctions.formatDate(date['from']!, date['to']!)}',
+                                                                style: TextStyle(
+                                                                    color: UtilsFunctions.getStatusColor(
+                                                                        date[
+                                                                            'from']!,
+                                                                        date[
+                                                                            'to']!)),
                                                               ),
                                                             ),
-                                                          ),
-                                                      ],
-                                                    )
-                                                  : const Text('Aucune date'),
-                                              actions: [
-                                                TextButton(
-                                                  onPressed: () {
-                                                    Navigator.of(context).pop();
-                                                  },
-                                                  child: Text('Fermer'),
-                                                ),
-                                              ],
-                                            );
-                                          },
-                                        );
-                                      },
-                                      backgroundColor: Colors.green, 
-                                      mini: true, 
-                                      child: Icon(Icons.calendar_today, color: Colors.white),
-                                    )
-                                  ],
-                                )
-                              ],
-                            ),
-                            const Divider(height: 20, thickness: 1),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 8.0),
-                              child: RichText(
-                                text: TextSpan(
-                                  style: const TextStyle(
-                                    // Définir la couleur par défaut et le style pour tout le texte
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.black, // ou Theme.of(context).textTheme.bodyText1.color pour utiliser la couleur par défaut du texte
-                                  ),
-                                  children: <TextSpan>[
-                                    TextSpan(
-                                      text: 'Par : ',
-                                      style: TextStyle(
-                                        color: color,
-                                      ),
-                                    ),
-                                    TextSpan(
-                                      text: '${widget.event.speaker.join(', ')}.', // Reste du texte
-                                      // Aucun style supplémentaire n'est nécessaire si vous voulez le style par défaut défini ci-dessus
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const Divider(height: 20, thickness: 1),
-                            Padding(
-                              padding: EdgeInsets.symmetric(vertical: 8.0),
-                              child: Text(
-                                'Descriptif',
-                                style: TextStyle(
+                                                        ],
+                                                      )
+                                                    : const Text('Aucune date'),
+                                            actions: [
+                                              TextButton(
+                                                onPressed: () {
+                                                  Navigator.of(context).pop();
+                                                },
+                                                child: const Text('Fermer'),
+                                              ),
+                                            ],
+                                          );
+                                        },
+                                      );
+                                    },
+                                    backgroundColor: color,
+                                    mini: true,
+                                    child: const Icon(Icons.event_note,
+                                        color: Colors.white),
+                                  )
+                                ],
+                              )
+                            ],
+                          ),
+                          const Divider(height: 20, thickness: 1),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: RichText(
+                              text: TextSpan(
+                                style: const TextStyle(
+                                  // Définir la couleur par défaut et le style pour tout le texte
                                   fontWeight: FontWeight.bold,
-                                  color: color
+                                  color: Colors
+                                      .black, // ou Theme.of(context).textTheme.bodyText1.color pour utiliser la couleur par défaut du texte
                                 ),
+                                children: <TextSpan>[
+                                  TextSpan(
+                                    text: 'Par : ',
+                                    style: TextStyle(
+                                      color: color,
+                                    ),
+                                  ),
+                                  TextSpan(
+                                    text:
+                                        '${widget.event.speaker.join(', ')}.', // Reste du texte
+                                    // Aucun style supplémentaire n'est nécessaire si vous voulez le style par défaut défini ci-dessus
+                                  ),
+                                ],
                               ),
                             ),
-                            Expanded(
-                              child: Markdown(
-                                data: markdownData,
-                              ),
-                            )
-                          ],
-                        ),
+                          ),
+                          const Divider(height: 20, thickness: 1),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Text(
+                              'Descriptif',
+                              style: TextStyle(
+                                  fontWeight: FontWeight.bold, color: color),
+                            ),
+                          ),
+                          Expanded(
+                            child: Markdown(
+                              data: markdownData,
+                            ),
+                          )
+                        ],
                       ),
-                    ) 
-                  ),
-                  EventMap(composante: widget.composante, event: widget.event, jsonData: widget.jsonData),
+                    ),
+                  )),
+                  EventMap(
+                      composante: widget.composante,
+                      event: widget.event,
+                      jsonData: widget.jsonData),
                 ],
               ),
             ),

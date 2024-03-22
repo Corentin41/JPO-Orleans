@@ -1,3 +1,4 @@
+import 'package:app_jpo_orleans/Composante/composante.dart';
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
@@ -5,10 +6,12 @@ import 'package:flutter/material.dart';
 
 class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le carousel
   final List<ComposanteModel> composants; // Liste des composants
+  final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
 
   const CarouselComposant({
     super.key, 
     required this.composants,
+    required this.jsonData
   });
 
   @override
@@ -42,7 +45,9 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
 
                   // Constructeur des items du carousel
                   return generateCarouselItemComposant( // Appel de la classe CarouselComposant
+                    context, // Passer le contexte
                     composants[index], // Passer le composant à afficher
+                    jsonData, // Passer les données à afficher
                   );
 
                 },
@@ -59,10 +64,20 @@ class CarouselComposant extends StatelessWidget { // Constructeur d'item pour le
   }
 
   // Constructeur d'item pour le carousel
-  Widget generateCarouselItemComposant(ComposanteModel composante) { 
+  Widget generateCarouselItemComposant(BuildContext context, ComposanteModel composante, Map<String, dynamic> jsonData) { 
 
     return GestureDetector( // Detecte les actions sur ses enfants
-      onTap: () => {}, // Action à effectuer lorsqu'on clique sur un composant
+      onTap: () => {
+        Navigator.push( // Naviguer vers la page de l'événement
+          context,
+          MaterialPageRoute(
+            builder: (context) => Composante(
+              composante: composante,
+              jsonData: jsonData,
+            ),
+          ),
+        )
+      }, // Action à effectuer lorsqu'on clique sur un composant
       child: Container(
         width: 180,
         constraints: const BoxConstraints(minHeight: 150.0),
