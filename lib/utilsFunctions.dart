@@ -1,3 +1,4 @@
+import 'dart:collection';
 import 'dart:convert';
 import 'dart:ui';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
@@ -14,7 +15,6 @@ import 'Design/app_colors.dart';
 
 /// Classe contenant toutes les fonctions souvent utilisées
 class UtilsFunctions {
-
   // Enlève le début de la chaîne de l'image
   static String getCleanImage(String image) {
     String res = image.replaceFirst(RegExp('data:image\\/jpeg;base64,'), '');
@@ -51,7 +51,7 @@ class UtilsFunctions {
     String day = dateTime.day.toString().padLeft(2, '0');
     String hour = dateTime.hour.toString().padLeft(2, '0');
     String minute = dateTime.minute.toString().padLeft(2, '0');
-    
+
     String hourTo = dateTimeTo.hour.toString().padLeft(2, '0');
     String minuteTo = dateTimeTo.minute.toString().padLeft(2, '0');
     // Construct the new date format.
@@ -75,11 +75,13 @@ class UtilsFunctions {
   }
 
   // retourne tous les événements associés à une composante
-  static List<EventModel> getEventsFromComposante(String idComposante, Map<String, dynamic> jsonData) {
+  static List<EventModel> getEventsFromComposante(
+      String idComposante, Map<String, dynamic> jsonData) {
     List<EventModel> res = [];
     for (var i = 0; i < jsonData['evenements'].length; i++) {
       // si l'événement fait parti de la composante donnée en paramètre
-      String idCourantCompo = jsonData['evenements'][i]['composante'].toString();
+      String idCourantCompo =
+          jsonData['evenements'][i]['composante'].toString();
       if (idCourantCompo.compareTo(idComposante) == 0) {
         res.add(EventModel.fromJson(jsonData['evenements'][i]));
       }
@@ -87,15 +89,65 @@ class UtilsFunctions {
     return res;
   }
 
-  // créé un marker d'une certaine couleur et à une certaine coord
-  static Marker createMarkerFromCoordinates(double lat, double long, Color color) {
+  // retourne le dico avec le nombre de markers qui ont les memes coords
+  static Map<List<double>, int> getDicoMarkers(
+      List<EventModel> events, Map<String, dynamic> jsonData) {
+    // map contenant lat/lng en K et le nombre d'events avec les memes coordonnées en V
+    Map<List<double>, int> dicofreq = HashMap();
+
+    for (EventModel event in events) {
+      List<double> coords = [];
+      coords.add(UtilsFunctions.getLat(event, jsonData));
+      coords.add(UtilsFunctions.getLng(event, jsonData));
+      //dicofreq.update(coords, (value) => value + 1, ifAbsent: () => 1); //crash à cause des refs...
+      bool found = false;
+      for (var elem in dicofreq.entries) {
+        // si memes coords
+        if (elem.key[0] == coords[0] && elem.key[1] == coords[1]) {
+          dicofreq[elem.key] = elem.value + 1;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        dicofreq[coords] = 1;
+      }
+    }
+    return dicofreq;
+  }
+
+  // créé un marker d'une certaine couleur et à une certaine coord avec un nombre
+  // correspondant au nombre d'events situés à cet emplacement
+  static Marker createMarkerFromCoordinates(
+      List<double> coords, int number, Color color) {
     return Marker(
-      point: LatLng(lat, long),
-      child: Icon(
-        Icons.location_on,
-        color: color,
-        size: 35,
-      ),
+        point: LatLng(coords[0], coords[1]),
+        child: Stack(
+          children: [
+            Icon(
+              Icons.location_on,
+              color: color,
+              size: 40,
+            ),
+            Positioned(
+              right: 1.6,
+              child: Container(
+                padding: const EdgeInsets.all(4.0),
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.white,
+                ),
+                child: Text(
+                  number.toString(),
+                  style: const TextStyle(
+                    color: Colors.black,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        )
     );
   }
 
@@ -111,16 +163,19 @@ class UtilsFunctions {
 
   // retourne la latitude d'un Event
   static double getLat(EventModel event, Map<String, dynamic> jsonData) {
-    return double.parse(getBatimentById(int.parse(event.where['id']), jsonData).lat);
+    return double.parse(
+        getBatimentById(int.parse(event.where['id']), jsonData).lat);
   }
 
   // retourne la longitude d'un Event
   static double getLng(EventModel event, Map<String, dynamic> jsonData) {
-    return double.parse(getBatimentById(int.parse(event.where['id']), jsonData).lng);
+    return double.parse(
+        getBatimentById(int.parse(event.where['id']), jsonData).lng);
   }
 
   // retourne la moyenne des latitudes pour connaitre positionnement du initialCenter
-  static double getMoyLat(List<EventModel> list, Map<String, dynamic> jsonData) {
+  static double getMoyLat(
+      List<EventModel> list, Map<String, dynamic> jsonData) {
     double res = 0.0;
     for (EventModel event in list) {
       res += getLat(event, jsonData);
@@ -129,7 +184,8 @@ class UtilsFunctions {
   }
 
   // retourne la moyenne des longitudes pour connaitre positionnement du initialCenter
-  static double getMoyLng(List<EventModel> list, Map<String, dynamic> jsonData) {
+  static double getMoyLng(
+      List<EventModel> list, Map<String, dynamic> jsonData) {
     double res = 0.0;
     for (EventModel event in list) {
       res += getLng(event, jsonData);
@@ -200,8 +256,8 @@ class UtilsFunctions {
   }
 
   // Fonction permettant de gérer le cas où un évènement ne possède pas d'image
-  static Widget hasImages(String elementType, List<dynamic> images, double width, double height, double rondeur) {
-
+  static Widget hasImages(String elementType, List<dynamic> images,
+      double width, double height, double rondeur) {
     // Pour les composantes qui n'ont pas d'images
     if (images.isEmpty && elementType == 'composante') {
       return ClipRRect(
@@ -264,21 +320,20 @@ class UtilsFunctions {
         fit: BoxFit.cover,
       ),
     );
-
   }
 
   // Fonction permettant d'afficher l'état d'un évènement (date / En cours / Terminé)
-  static Widget getEventStatus(List<dynamic> timeList, String alignement, double size) {
-
+  static Widget getEventStatus(
+      List<dynamic> timeList, String alignement, double size) {
     // Boucler sur toutes les dates de l'évènement
     for (int i = 0; i < timeList.length; i++) {
-
       // Récupérer la date de début et la date de fin de chaque évènement
       DateTime dateDebut = DateTime.parse(timeList[i]['from']);
       DateTime dateFin = DateTime.parse(timeList[i]['to']);
 
       // Afficher un évènement en cours
-      if (DateTime.now().isAfter(dateDebut) && DateTime.now().isBefore(dateFin)) {
+      if (DateTime.now().isAfter(dateDebut) &&
+          DateTime.now().isBefore(dateFin)) {
         return Text(
           'En cours',
           textAlign: alignement == 'center' ? TextAlign.center : TextAlign.left,
@@ -330,5 +385,4 @@ class UtilsFunctions {
 
     return events;
   }
-
 }

@@ -67,12 +67,12 @@ class _ComposanteMapState extends State<ComposanteMap> {
                             urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                             userAgentPackageName: 'com.example.app',
                           ),
-                          for (EventModel event in events)
+                          for (var elem in UtilsFunctions.getDicoMarkers(events, widget.jsonData).entries)
                             MarkerLayer(
                                 markers: [
                                   UtilsFunctions.createMarkerFromCoordinates(
-                                      UtilsFunctions.getLat(event, widget.jsonData),
-                                      UtilsFunctions.getLng(event, widget.jsonData),
+                                      elem.key,
+                                      elem.value,
                                       widget.color
                                   ),
                                 ]
