@@ -31,10 +31,11 @@ class _ComposantEventState extends State<ComposanteEvent> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Les événements associés',
+                'Les événements associés :',
                 style: TextStyle(
                     fontWeight: FontWeight.bold, color: widget.color),
               ),
+              const Padding(padding: EdgeInsets.only(bottom: 20.0)),
               CarouselEvent(events: events, isFavorite: false, jsonData: widget.jsonData),
             ],
           ),
