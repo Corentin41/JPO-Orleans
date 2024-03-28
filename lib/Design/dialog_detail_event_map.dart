@@ -30,7 +30,7 @@ class _DialogDetailEventState extends State<DialogDetailEvent> {
         shrinkWrap: true,
         itemCount: widget.nbEvents,
         itemBuilder: (BuildContext context, int index) {
-          List<EventModel> events = UtilsFunctions.getEventsWithSameCoords(widget.coords);
+          List<EventModel> events = UtilsFunctions.getEventsWithSameCoords(widget.coords, widget.jsonData);
           return _card(context, events);
         },
       ),
