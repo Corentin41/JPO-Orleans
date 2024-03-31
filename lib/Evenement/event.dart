@@ -1,14 +1,15 @@
 import 'dart:convert';
+import 'dart:async';
 
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
+import 'package:app_jpo_orleans/Models/favorites_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/Design/image_slider.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:app_jpo_orleans/Evenement/eventMap.dart';
-import 'package:app_jpo_orleans/favorites.dart';
+import 'package:provider/provider.dart';
 
 // La page de détail de l'événement
 class Evenement extends StatefulWidget {
@@ -48,13 +49,14 @@ class _EvenementState extends State<Evenement> {
             style: const TextStyle(color: Color.fromARGB(255, 255, 255, 255)),
           ),
           actions: [
-            IconButton(
-              onPressed: () {
-                setState(() {
-                  Favorites.isFavorite(widget.event.id.toString())
-                      .then((value) {
-                    if (value == true) {
-                      Favorites.removeFromFavorites(widget.event.id.toString())
+            Consumer<FavoritesProvider>( // Utiliser le provider pour gérer l'état de l'event en favoris
+              builder: (context, favoritesProvider, _) {
+                return IconButton(
+                  onPressed: () {
+                    // Recupérer l'état de l'event en favoris
+                    final isFavorite = favoritesProvider.isFavorite(widget.event.id.toString());
+                    if (isFavorite) {
+                      favoritesProvider.removeFromFavorites(widget.event.id.toString())
                           .then((_) {
                         showDialog(
                           context: context,
@@ -83,7 +85,7 @@ class _EvenementState extends State<Evenement> {
                         );
                       });
                     } else {
-                      Favorites.addToFavorites(widget.event.id.toString())
+                      favoritesProvider.addToFavorites(widget.event.id.toString())
                           .then((_) {
                         showDialog(
                           context: context,
@@ -112,26 +114,26 @@ class _EvenementState extends State<Evenement> {
                         );
                       });
                     }
-                  });
-                });
+                  },
+                  icon: FutureBuilder<bool>(
+                    future: Future.value(favoritesProvider.isFavorite(widget.event.id.toString())),
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        // Afficher un indicateur de chargement pendant que le Future est en attente
+                        return const CircularProgressIndicator();
+                      } else {
+                        // Utiliser l'icône appropriée en fonction de la valeur résolue du Future
+                        return Icon(
+                          snapshot.data == true
+                              ? Icons.favorite
+                              : Icons.favorite_border,
+                          color: Colors.white,
+                        );
+                      }
+                    },
+                  ),
+                );
               },
-              icon: FutureBuilder<bool>(
-                future: Favorites.isFavorite(widget.event.id.toString()),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    // Afficher un indicateur de chargement pendant que le Future est en attente
-                    return const CircularProgressIndicator();
-                  } else {
-                    // Utiliser l'icône appropriée en fonction de la valeur résolue du Future
-                    return Icon(
-                      snapshot.data == true
-                          ? Icons.favorite
-                          : Icons.favorite_border,
-                      color: Colors.white,
-                    );
-                  }
-                },
-              ),
             ),
           ],
         ),

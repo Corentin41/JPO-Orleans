@@ -1,10 +1,11 @@
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
-import 'package:app_jpo_orleans/favorites.dart';
+import 'package:app_jpo_orleans/Models/favorites_provider.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/Evenement/event.dart';
+import 'package:provider/provider.dart';
 import 'Composante/composante.dart';
 
 class searchpage extends StatefulWidget {
@@ -119,25 +120,9 @@ class _searchpageState extends State<searchpage> {
   }
 
   // Fonction pour vérifier si un évènement est dans les favoris
-  static Future<bool> _isFavorite(String eventID) {
-    return Favorites.getFavorites().then((value) => value.contains(eventID));
+  Future<bool> _isFavorite(String eventID) {
+    return Provider.of<FavoritesProvider>(context, listen: false).getFavorites().then((value) => value.contains(eventID));
   }
-
-  // Fonction pour ajouter un évènement aux favoris
-  void _addToFavorite(int id) {
-    setState(() {
-      Favorites.addToFavorites(id.toString());
-    });
-  }
-
-  // Fonction pour enlever un événement des favoris
-  void _removeFromFavorite(int id) {
-    setState(() {
-      // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
-      Favorites.removeFromFavorites(id.toString());
-    });
-  }
-
 
   @override
   Widget build(BuildContext context) {
@@ -224,7 +209,12 @@ class _searchpageState extends State<searchpage> {
 
                     // Affiche les résultats de la recherche sous forme de liste
                     child: Card(
-                      child: ListTile(
+
+                      child: Consumer<FavoritesProvider>( // Utiliser Consumer pour écouter les changements dans FavoritesProvider
+                        builder: (context, favoritesProvider, _) {
+                      
+                      
+                      return ListTile(
 
                         // Gestion de l'affichage de l'avatar
                         leading: elementType.compareTo(widget.eventString) == 0
@@ -284,11 +274,11 @@ class _searchpageState extends State<searchpage> {
                               _isFavorite(_searchTerms[index]['id'].toString()).then((value) {
                                 // Si l'évènement est déjà dans les favoris alors on le retire
                                 if (value == true) {
-                                  _removeFromFavorite(_searchTerms[index]['id']);
+                                  favoritesProvider.removeFromFavorites(_searchTerms[index]['id'].toString());
                                 }
                                 // Sinon on l'ajoute dans notre liste de favoris
                                 else {
-                                  _addToFavorite(_searchTerms[index]['id']);
+                                  favoritesProvider.addToFavorites(_searchTerms[index]['id'].toString());
                                 }
                               });
                             });
@@ -296,6 +286,8 @@ class _searchpageState extends State<searchpage> {
                         )
                         // Si l'élément n'est pas un évènement alors on n'affiche pas d'icône favoris
                             : null,
+                      );
+                      },
                       ),
                     ),
                   );
