@@ -46,8 +46,9 @@ class _EvenementState extends State<Evenement> {
           backgroundColor: color,
           title: Text(
             widget.event.title,
-            style: const TextStyle(color: Color.fromARGB(255, 255, 255, 255)),
+            style: const TextStyle(color: Colors.white),
           ),
+          iconTheme: const IconThemeData(color: Colors.white),
           actions: [
             Consumer<FavoritesProvider>( // Utiliser le provider pour gérer l'état de l'event en favoris
               builder: (context, favoritesProvider, _) {
@@ -62,7 +63,7 @@ class _EvenementState extends State<Evenement> {
                           context: context,
                           builder: (BuildContext context) {
                             return AlertDialog(
-                              title: const Text('Attention'),
+                              title: const Text('Information'),
                               content: const Text(
                                 'L\'événement a été retiré de vos favoris',
                                 textAlign: TextAlign.center,
@@ -91,7 +92,7 @@ class _EvenementState extends State<Evenement> {
                           context: context,
                           builder: (BuildContext context) {
                             return AlertDialog(
-                              title: const Text('Attention'),
+                              title: const Text('Information'),
                               content: const Text(
                                 'L\'événement a été ajouté à vos favoris',
                                 textAlign: TextAlign.center,
