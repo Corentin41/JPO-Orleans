@@ -135,7 +135,7 @@ class _DialogDetailEventState extends State<DialogDetailEvent> {
                 ),
                 Expanded(
                   child:
-                  horairesAVenir.isNotEmpty ? Text('De ' + horairesAVenir[0]['from'] + ' à ' + horairesAVenir[0]['to']) : const Text('Aucune date'),
+                  horairesAVenir.isNotEmpty ? Text('Le ${UtilsFunctions.formatDate(horairesAVenir[0]['from'], horairesAVenir[0]['to'])}') : const Text('Aucune date'),
                 ),
               ],
             ),
