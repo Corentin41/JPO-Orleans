@@ -13,11 +13,12 @@ class FavoritesProvider extends ChangeNotifier {
       _favorites = prefs.getStringList('favorites') ?? []; // Récupérer les favoris
       notifyListeners(); // Notifier les listeners du changement
       
-      return _favorites;
     }
-    else {
-      return _favorites;
-    }
+
+    print("Favorites: $_favorites");
+    
+    return _favorites;
+    
   }
 
   // Vérifier si un élément est en favori

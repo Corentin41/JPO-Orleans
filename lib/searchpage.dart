@@ -119,11 +119,6 @@ class _searchpageState extends State<searchpage> {
 
   }
 
-  // Fonction pour vérifier si un évènement est dans les favoris
-  Future<bool> _isFavorite(String eventID) {
-    return Provider.of<FavoritesProvider>(context, listen: false).getFavorites().then((value) => value.contains(eventID));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -253,10 +248,10 @@ class _searchpageState extends State<searchpage> {
                         // Si un élément est de type évènement alors on offre la possibilité de l'ajouter en favoris
                         trailing: elementType.compareTo(widget.eventString) == 0 ? IconButton(
                           icon: FutureBuilder<bool>(
-                            future: _isFavorite(_searchTerms[index]['id'].toString()),
+                            future: Future.value(favoritesProvider.isFavorite(_searchTerms[index]['id'].toString())),
                             builder: (context, snapshot) {
                               // Afficher un loader le temps de récupérer les favoris
-                              if (snapshot.connectionState == ConnectionState.waiting) {
+                              if (snapshot.connectionState == ConnectionState.waiting && (snapshot.data != false || snapshot.data != true)) {
                                 return const CircularProgressIndicator();
                               }
                               else {
@@ -271,14 +266,35 @@ class _searchpageState extends State<searchpage> {
                           // Ajouter ou retirer un favoris au click sur l'icône
                           onPressed: () {
                             setState(() {
-                              _isFavorite(_searchTerms[index]['id'].toString()).then((value) {
+                              Future.value(favoritesProvider.isFavorite(_searchTerms[index]['id'].toString())).then((value) {
                                 // Si l'évènement est déjà dans les favoris alors on le retire
                                 if (value == true) {
                                   favoritesProvider.removeFromFavorites(_searchTerms[index]['id'].toString());
+
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      backgroundColor: AppColors.bleuOrleans,
+                                      content: Text('Événement retiré des favoris',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
                                 }
                                 // Sinon on l'ajoute dans notre liste de favoris
                                 else {
                                   favoritesProvider.addToFavorites(_searchTerms[index]['id'].toString());
+
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      backgroundColor: AppColors.bleuOrleans,
+                                      content: Text('Événement ajouté aux favoris',
+                                        style: TextStyle(color: Colors.white),
+                                      ),
+                                      duration: Duration(seconds: 2),
+                                    ),
+                                  );
+
                                 }
                               });
                             });

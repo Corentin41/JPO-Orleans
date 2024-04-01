@@ -119,7 +119,7 @@ class _EvenementState extends State<Evenement> {
                   icon: FutureBuilder<bool>(
                     future: Future.value(favoritesProvider.isFavorite(widget.event.id.toString())),
                     builder: (context, snapshot) {
-                      if (snapshot.connectionState == ConnectionState.waiting) {
+                      if (snapshot.connectionState == ConnectionState.waiting && (snapshot.data != false || snapshot.data != true)) {
                         // Afficher un indicateur de chargement pendant que le Future est en attente
                         return const CircularProgressIndicator();
                       } else {
