@@ -26,8 +26,8 @@ class _AccueilScreenState extends State<AccueilScreen> {
 
   @override
   Widget build(BuildContext context) {
-    List<ComposanteModel> composants = UtilsFunctions().parseListOfComposants(widget.jsonData); // Récupérer les composants du JSON
-    List<EventModel> events = UtilsFunctions().parseListOfEvents(widget.jsonData); // Récupérer les événements du JSON
+    List<ComposanteModel> composants = UtilsFunctions.parseListOfComposants(widget.jsonData); // Récupérer les composants du JSON
+    List<EventModel> events = UtilsFunctions.parseListOfEvents(widget.jsonData); // Récupérer les événements du JSON
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,

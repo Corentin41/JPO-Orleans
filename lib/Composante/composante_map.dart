@@ -73,7 +73,9 @@ class _ComposanteMapState extends State<ComposanteMap> {
                                   UtilsFunctions.createMarkerFromCoordinates(
                                       elem.key,
                                       elem.value,
-                                      widget.color
+                                      widget.color,
+                                      context,
+                                      widget.jsonData
                                   ),
                                 ]
                             ),

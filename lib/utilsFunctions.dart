@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:convert';
 import 'dart:ui';
+import 'package:app_jpo_orleans/Design/dialog_detail_event_map.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:app_jpo_orleans/Models/BatimentModel.dart';
@@ -116,12 +117,30 @@ class UtilsFunctions {
     return dicofreq;
   }
 
+  // retourne tous les événements qui ont les mêmes coords x,y
+  static List<EventModel> getEventsWithSameCoords(List<double> coords, Map<String, dynamic> jsonData) {
+    List<EventModel> allEvents = parseListOfEvents(jsonData);
+    List<EventModel> res = [];
+    for (EventModel e in allEvents) {
+      if (getLat(e, jsonData) == coords[0] && getLng(e, jsonData) == coords[1]) {
+        res.add(e);
+      }
+    }
+    return res;
+  }
+
   // créé un marker d'une certaine couleur et à une certaine coord avec un nombre
   // correspondant au nombre d'events situés à cet emplacement
   static Marker createMarkerFromCoordinates(
-      List<double> coords, int number, Color color) {
+      List<double> coords, int number, Color color, BuildContext context, Map<String, dynamic> jsonData) {
     return Marker(
-        point: LatLng(coords[0], coords[1]),
+      point: LatLng(coords[0], coords[1]),
+      child: GestureDetector(
+        onTap: () => showDialog(
+            context: context,
+            builder: (BuildContext context) {
+              return DialogDetailEvent(color: color, coords: coords, nbEvents: number, jsonData: jsonData);
+            }),
         child: Stack(
           children: [
             Icon(
@@ -147,7 +166,8 @@ class UtilsFunctions {
               ),
             ),
           ],
-        )
+        ),
+      ),
     );
   }
 
@@ -361,7 +381,7 @@ class UtilsFunctions {
   }
 
   // Fonction pour parser les composants du JSON
-  List<ComposanteModel> parseListOfComposants(Map<String, dynamic> jsonData) {
+  static List<ComposanteModel> parseListOfComposants(Map<String, dynamic> jsonData) {
     List<ComposanteModel> composants = [];
 
     if (jsonData.containsKey('composantes')) {
@@ -374,7 +394,7 @@ class UtilsFunctions {
   }
 
   // Fonction pour parser les événements du JSON
-  List<EventModel> parseListOfEvents(Map<String, dynamic> jsonData) {
+  static List<EventModel> parseListOfEvents(Map<String, dynamic> jsonData) {
     List<EventModel> events = [];
 
     if (jsonData.containsKey('evenements')) {
