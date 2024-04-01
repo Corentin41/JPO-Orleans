@@ -1,10 +1,11 @@
 import 'package:app_jpo_orleans/Evenement/event.dart';
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
+import 'package:app_jpo_orleans/Models/favorites_provider.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 import 'package:app_jpo_orleans/Design/app_colors.dart';
-import 'package:app_jpo_orleans/favorites.dart';
+import 'package:provider/provider.dart';
 
 class CarouselEvent extends StatefulWidget {
   final List<EventModel> events; // Liste des événements
@@ -25,17 +26,14 @@ class CarouselEvent extends StatefulWidget {
 
 class _CarouselEventState extends State<CarouselEvent> {
 
-  // Fonction pour enlever un événement des favoris
-  void _removeFromFavorite(int id) {
-    setState(() { // Lorque l'event est enlevé des favoris, mettre à jour l'affichage
-      Favorites.removeFromFavorites(id.toString());
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
     if (widget.isFavorite) { // Si l'événement est en favoris
-      return carouselEventsWithFavoris(widget.events, widget.jsonData);
+      return Consumer<FavoritesProvider>( // Utiliser le provider pour gérer les favoris
+        builder: (context, favoritesProvider, _) {
+          return carouselEventsWithFavoris(widget.events, widget.jsonData); // Construire le carousel des événements en favoris
+        },
+      );
     }
     return carouselEvents(widget.events, widget.jsonData);
   }
@@ -66,7 +64,7 @@ class _CarouselEventState extends State<CarouselEvent> {
   // Constructeur du carousel des événements en favoris
   Widget carouselEventsWithFavoris(List<EventModel> events, Map<String, dynamic> jsonData){
     return FutureBuilder<List<String>>(
-      future: Favorites.getFavorites(), // Récupérer les favoris depuis SharedPreferences
+      future: Provider.of<FavoritesProvider>(context).getFavorites(), // Récupérer les favoris depuis SharedPreferences
       builder: (context, snapshot) {
 
         if (snapshot.connectionState == ConnectionState.waiting) {
@@ -76,7 +74,7 @@ class _CarouselEventState extends State<CarouselEvent> {
 
         else if (snapshot.hasError) {
           // Gérer les erreurs possibles
-          print('Erreur: ${snapshot.error}');
+          return const Text('Erreur de chargement des favoris');
         }
 
         else {
@@ -126,7 +124,6 @@ class _CarouselEventState extends State<CarouselEvent> {
             ),
           );
         }
-        return const SizedBox.shrink(); // Retourner un widget vide si aucune donnée n'est trouvée
       },
     );
   }
@@ -186,11 +183,11 @@ class _CarouselEventState extends State<CarouselEvent> {
                 top: -5,
                 right: 20,
                 child: IconButton(
-                  icon: const Icon(Icons.favorite, color: AppColors.bleuOrleans),
-                  onPressed: () { 
-                    _removeFromFavorite(event.id); // Enlever l'événement des favoris
-                  },
-                ),
+                    icon: const Icon(Icons.favorite, color: AppColors.bleuOrleans),
+                    onPressed: () { 
+                      Provider.of<FavoritesProvider>(context, listen: false).removeFromFavorites(event.id.toString()); // Enlever l'événement des favoris
+                    },
+                  ),
               ),
             
           ],
