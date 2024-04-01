@@ -380,6 +380,26 @@ class UtilsFunctions {
     );
   }
 
+  // retourne une date d'un event (si elle existe) qui commence après l'heure actuelle
+  static List<dynamic> getHorairesAVenirIfExist(EventModel event) {
+    List<dynamic> timeList = event.time;
+    List<dynamic> res = [];
+
+    for (int i = 0; i < timeList.length; i++) {
+      // Récupérer la date de début et la date de fin
+      DateTime dateDebut = DateTime.parse(timeList[i]['from']);
+
+      // si une date commence après l'heure actuelle
+      if (DateTime.now().isBefore(dateDebut)) {
+        // on retourne cette date (une seule suffit)
+        res.add(timeList[i]);
+        return res;
+      }
+    }
+    // aucune date commence après l'heure actuelle
+    return res;
+  }
+
   // Fonction pour parser les composants du JSON
   static List<ComposanteModel> parseListOfComposants(Map<String, dynamic> jsonData) {
     List<ComposanteModel> composants = [];
@@ -391,6 +411,18 @@ class UtilsFunctions {
     }
 
     return composants;
+  }
+
+  // retourne un composant à partir de son id
+  static ComposanteModel getComposanteById(int id, Map<String, dynamic> jsonData) {
+    if (jsonData.containsKey('composantes')) {
+      for (var composant in jsonData['composantes']) {
+        if (composant['id'] == id) {
+          return ComposanteModel.fromJson(composant);
+        }
+      }
+    }
+    throw Exception('Id de composante $id inconnu');
   }
 
   // Fonction pour parser les événements du JSON
