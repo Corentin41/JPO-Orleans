@@ -24,9 +24,6 @@ class _AccueilScreenState extends State<AccueilScreen> {
     Navigator.of(context).push(MaterialPageRoute(builder: (context) => searchpage(jsonData: widget.jsonData,)));
   }
 
-  
-
-
   @override
   Widget build(BuildContext context) {
     List<ComposanteModel> composants = UtilsFunctions.parseListOfComposants(widget.jsonData); // Récupérer les composants du JSON
