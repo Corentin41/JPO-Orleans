@@ -240,7 +240,7 @@ class _searchpageState extends State<searchpage> {
                         // Gestion de l'affichage de l'état de l'évènement
                         subtitle: elementType.compareTo(widget.eventString) == 0
                             // Si l'élément est un évènement alors on affiche la date en sous-titre
-                            ? UtilsFunctions.getEventStatus(_searchTerms[index]['time'], 'left', 10)
+                            ? UtilsFunctions.getEventStatus(_searchTerms[index]['time'], 'center', 10)
                             // Sinon on n'affiche rien
                             : const Text(''),
 

@@ -375,7 +375,7 @@ class UtilsFunctions {
     // Sinon afficher un évènement terminé
     return Text(
       'Terminé',
-      textAlign: TextAlign.center,
+      textAlign: alignement == 'center' ? TextAlign.center : TextAlign.left,
       style: TextStyle(fontSize: size, color: AppColors.rougeEtat),
     );
   }
