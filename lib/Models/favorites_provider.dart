@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Classe pour gérer les favoris
+// Classe pour gérer les favoris et pour notifier les observateurs des changements
 class FavoritesProvider extends ChangeNotifier {
   List<String> _favorites = []; // Liste des id des favoris
 
@@ -10,15 +10,10 @@ class FavoritesProvider extends ChangeNotifier {
     if (_favorites.isEmpty) {
       final prefs = await SharedPreferences.getInstance(); // Récupérer les prefs
       
-      _favorites = prefs.getStringList('favorites') ?? []; // Récupérer les favoris
-      notifyListeners(); // Notifier les listeners du changement
-      
+      _favorites = prefs.getStringList('favorites') ?? []; // Récupérer les favoris   
     }
-
-    print("Favorites: $_favorites");
     
     return _favorites;
-    
   }
 
   // Vérifier si un élément est en favori

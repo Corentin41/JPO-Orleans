@@ -66,10 +66,8 @@ class _CarouselEventState extends State<CarouselEvent> {
     return FutureBuilder<List<String>>(
       future: Provider.of<FavoritesProvider>(context).getFavorites(), // Récupérer les favoris depuis SharedPreferences
       builder: (context, snapshot) {
-        print("data: ${snapshot.data}");
-        print("connectionState: ${snapshot.connectionState}");
 
-        if (snapshot.connectionState == ConnectionState.waiting && snapshot.data == null) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
           // Afficher un cercle de chargement si les favoris sont en cours de chargement
           return const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20.0),

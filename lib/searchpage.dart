@@ -137,7 +137,7 @@ class _searchpageState extends State<searchpage> {
             padding: const EdgeInsets.all(10),
             child: SearchBar(
               autoFocus: true,
-              leading: Icon(Icons.search),
+              leading: const Icon(Icons.search),
               hintText: 'Rechercher',
 
               // Déclenche la fonction de recherche _searchlist() à chaque modification de recherche
@@ -251,7 +251,7 @@ class _searchpageState extends State<searchpage> {
                             future: Future.value(favoritesProvider.isFavorite(_searchTerms[index]['id'].toString())),
                             builder: (context, snapshot) {
                               // Afficher un loader le temps de récupérer les favoris
-                              if (snapshot.connectionState == ConnectionState.waiting && (snapshot.data != false || snapshot.data != true)) {
+                              if (snapshot.connectionState == ConnectionState.waiting) {
                                 return const CircularProgressIndicator();
                               }
                               else {
