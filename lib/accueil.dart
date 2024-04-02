@@ -21,7 +21,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
 
   // Fonction pour se rendre sur la page SearchPage
   void _navigateToSearchPage(BuildContext context) {
-    Navigator.of(context).push(MaterialPageRoute(builder: (context) => searchpage(jsonData: widget.jsonData,)));
+    Navigator.of(context).push(MaterialPageRoute(builder: (context) => Searchpage(jsonData: widget.jsonData,)));
   }
 
   @override

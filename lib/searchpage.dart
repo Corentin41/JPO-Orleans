@@ -8,19 +8,19 @@ import 'package:app_jpo_orleans/Evenement/event.dart';
 import 'package:provider/provider.dart';
 import 'Composante/composante.dart';
 
-class searchpage extends StatefulWidget {
+class Searchpage extends StatefulWidget {
   final Map<String, dynamic> jsonData; // Map pour stocker les données du JSON
 
   final String eventString = 'event';
   final String composanteString = 'composante';
 
-  const searchpage({super.key, required this.jsonData});
+  const Searchpage({super.key, required this.jsonData});
 
   @override
-  State<searchpage> createState() => _searchpageState();
+  State<Searchpage> createState() => _SearchpageState();
 }
 
-class _searchpageState extends State<searchpage> {
+class _SearchpageState extends State<Searchpage> {
 
   // Déclarations des listes qui vont contenir les composantes et évènements
   Set<Map<String, dynamic>> _allComposantes = {};
@@ -123,7 +123,11 @@ class _searchpageState extends State<searchpage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Rechercher"),
+        title: const Text(
+          "Rechercher",
+          style: TextStyle(color: AppColors.bleuOrleans),
+        ),
+        iconTheme: const IconThemeData(color: AppColors.bleuOrleans),
       ),
 
       body: Column(
