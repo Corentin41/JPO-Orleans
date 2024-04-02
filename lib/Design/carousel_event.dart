@@ -69,7 +69,10 @@ class _CarouselEventState extends State<CarouselEvent> {
 
         if (snapshot.connectionState == ConnectionState.waiting) {
           // Afficher un cercle de chargement si les favoris sont en cours de chargement
-          return const CircularProgressIndicator();
+          return const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.0),
+            child: CircularProgressIndicator(),
+          );
         }
 
         else if (snapshot.hasError) {
@@ -80,9 +83,9 @@ class _CarouselEventState extends State<CarouselEvent> {
         else {
 
           // Si aucun favori n'est trouvé, l'afficher
-          if (snapshot.data?.isEmpty ?? true) {
+          if (snapshot.data == null || snapshot.data!.isEmpty) {
             return const Padding(
-              padding: EdgeInsets.all(20.0), 
+              padding: EdgeInsets.all(30.0), 
               child: Text('Aucun événement en favori')
             );
           }
@@ -186,6 +189,17 @@ class _CarouselEventState extends State<CarouselEvent> {
                     icon: const Icon(Icons.favorite, color: AppColors.bleuOrleans),
                     onPressed: () { 
                       Provider.of<FavoritesProvider>(context, listen: false).removeFromFavorites(event.id.toString()); // Enlever l'événement des favoris
+
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          backgroundColor: AppColors.bleuOrleans,
+                          content: Text('Événement retiré des favoris',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+
                     },
                   ),
               ),
