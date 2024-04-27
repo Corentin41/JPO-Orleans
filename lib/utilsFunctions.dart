@@ -33,9 +33,9 @@ class UtilsFunctions {
     DateTime toDate = DateTime.parse(toDateStr);
     DateTime now = DateTime.now();
 
-    if (now.isBefore(fromDate)) {
+    if (DateTime.utc(now.year, now.month, now.day, now.hour, now.minute).isBefore(fromDate)) {
       return Colors.green; // À venir
-    } else if (now.isAfter(toDate)) {
+    } else if (DateTime.utc(now.year, now.month, now.day, now.hour, now.minute).isAfter(toDate)) {
       return Colors.red; // Passé
     } else {
       return Colors.orange; // En cours
@@ -348,12 +348,13 @@ class UtilsFunctions {
     // Boucler sur toutes les dates de l'évènement
     for (int i = 0; i < timeList.length; i++) {
       // Récupérer la date de début et la date de fin de chaque évènement
+      DateTime now = DateTime.now();
       DateTime dateDebut = DateTime.parse(timeList[i]['from']);
       DateTime dateFin = DateTime.parse(timeList[i]['to']);
 
       // Afficher un évènement en cours
-      if (DateTime.now().isAfter(dateDebut) &&
-          DateTime.now().isBefore(dateFin)) {
+      if (DateTime.utc(now.year, now.month, now.day, now.hour, now.minute).isAfter(dateDebut) &&
+          DateTime.utc(now.year, now.month, now.day, now.hour, now.minute).isBefore(dateFin)) {
         return Text(
           'En cours',
           textAlign: alignement == 'center' ? TextAlign.center : TextAlign.left,
@@ -362,7 +363,7 @@ class UtilsFunctions {
       }
 
       // Afficher un évènement à venir
-      if (DateTime.now().isBefore(dateDebut)) {
+      if (DateTime.utc(now.year, now.month, now.day, now.hour, now.minute).isBefore(dateDebut)) {
         return Text(
           //formatDate(dateDebut.toString()),
           'Le ${dateDebut.day}/${dateDebut.month}/${dateDebut.year} à ${dateDebut.hour} h ${dateDebut.minute}',
@@ -384,13 +385,14 @@ class UtilsFunctions {
   static List<dynamic> getHorairesAVenirIfExist(EventModel event) {
     List<dynamic> timeList = event.time;
     List<dynamic> res = [];
+    DateTime now = DateTime.now();
 
     for (int i = 0; i < timeList.length; i++) {
       // Récupérer la date de début et la date de fin
       DateTime dateDebut = DateTime.parse(timeList[i]['from']);
 
       // si une date commence après l'heure actuelle
-      if (DateTime.now().isBefore(dateDebut)) {
+      if (DateTime.utc(now.year, now.month, now.day, now.hour, now.minute).isBefore(dateDebut)) {
         // on retourne cette date (une seule suffit)
         res.add(timeList[i]);
         return res;
