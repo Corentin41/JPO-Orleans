@@ -1,4 +1,3 @@
-import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/load_json.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -40,9 +39,6 @@ class FavoritesProvider extends ChangeNotifier {
         // Pour chaque évènements dans le JSON vérifier s'il contient l'ID de notre évent en favoris
         var eventJSON = jsonData['evenements'].firstWhere((event) => event['id'] == int.parse(componentId), orElse: () => null);
         EventModel event = EventModel.fromJson(eventJSON);
-        // Pour chaque composante dans le JSON récupérer la composante liée à notre évent
-        var composanteJson = jsonData['composantes'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
-        ComposanteModel composante = ComposanteModel.fromJson(composanteJson);
 
         // Programmer les notifications pour cet évènement
         for(var i = 0; i < event.time.length; i++) {
@@ -56,17 +52,15 @@ class FavoritesProvider extends ChangeNotifier {
             // ex : pour l'évent 349 qui a 2 dates à venir on aura les notifID 3491 et 3492
             var notifID = int.parse('${event.id}$i');
 
-            // Appel à la fonction pour programmer une notification
+            // Programmer les notifications pour cet évènement
             await NotificationService().scheduleNotification(
               notifID: notifID,
               eventID: event.id.toString(),
-              title: event.title,//'Rappel évènement',
+              title: event.title,
               body: 'Un évènement va bientôt commencer',
+              payLoad: event.id.toString(),
               scheduledNotificationDateTime: dateTime
             );
-
-            // Enregister les notifications pour cet évènement en SharedPrefs
-            NotificationService().savePendingNotifs(event.id.toString());
           }
         }
       });
@@ -84,9 +78,6 @@ class FavoritesProvider extends ChangeNotifier {
       // Pour chaque évènements dans le JSON vérifier s'il contient l'ID de notre évent en favoris
       var eventJSON = jsonData['evenements'].firstWhere((event) => event['id'] == int.parse(componentId), orElse: () => null);
       EventModel event = EventModel.fromJson(eventJSON);
-      // Pour chaque composante dans le JSON récupérer la composante liée à notre évent
-      var composanteJson = jsonData['composantes'].firstWhere((composante) => composante['id'] == int.parse(event.composante), orElse: () => null);
-      ComposanteModel composante = ComposanteModel.fromJson(composanteJson);
 
       // Déprogrammer les notifications pour cet évènement
       NotificationService().cancel(event.id.toString());
