@@ -10,6 +10,7 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:app_jpo_orleans/Evenement/eventMap.dart';
 import 'package:provider/provider.dart';
+import 'package:app_jpo_orleans/Design/app_colors.dart';
 
 // La page de détail de l'événement
 class Evenement extends StatefulWidget {
@@ -31,6 +32,8 @@ class Evenement extends StatefulWidget {
 class _EvenementState extends State<Evenement> {
   @override
   Widget build(BuildContext context) {
+    var dateProche = UtilsFunctions.trouverDateLaPlusProche(widget.event.time);
+
     Color color = UtilsFunctions.getColorFromJson(widget.composante.color);
 
     var markdownData = UtilsFunctions.htmlToMarkdown(widget.event.description);
@@ -59,59 +62,27 @@ class _EvenementState extends State<Evenement> {
                     if (isFavorite) {
                       favoritesProvider.removeFromFavorites(widget.event.id.toString())
                           .then((_) {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return AlertDialog(
-                              title: const Text('Information'),
-                              content: const Text(
-                                'L\'événement a été retiré de vos favoris',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontSize:
-                                        16), // Modifier la taille de la police
-                              ),
-                              actions: [
-                                Center(
-                                  child: TextButton(
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                    },
-                                    child: const Text('OK'),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            backgroundColor: AppColors.bleuOrleans,
+                            content: Text('L\'événement a été retiré de vos favoris',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                            duration: Duration(seconds: 2),
+                          ),
                         );
                       });
                     } else {
                       favoritesProvider.addToFavorites(widget.event.id.toString())
                           .then((_) {
-                        showDialog(
-                          context: context,
-                          builder: (BuildContext context) {
-                            return AlertDialog(
-                              title: const Text('Information'),
-                              content: const Text(
-                                'L\'événement a été ajouté à vos favoris',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontSize:
-                                        16), // Modifier la taille de la police
-                              ),
-                              actions: [
-                                Center(
-                                  child: TextButton(
-                                    onPressed: () {
-                                      Navigator.of(context).pop();
-                                    },
-                                    child: const Text('OK'),
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            backgroundColor: AppColors.bleuOrleans,
+                            content: Text('L\'événement a été ajouté à vos favoris',
+                              style: TextStyle(color: Colors.white),
+                            ),
+                            duration: Duration(seconds: 2),
+                          ),
                         );
                       });
                     }
@@ -201,9 +172,11 @@ class _EvenementState extends State<Evenement> {
                                 children: [
                                   Chip(
                                     label: Text(
-                                        'Le ${UtilsFunctions.formatDate(widget.event.time[0]['from'], widget.event.time[0]['to'])}',
-                                        style: const TextStyle(
-                                            color: Colors.white)),
+                                      dateProche != null
+                                      ? 'Le ${UtilsFunctions.formatDate(dateProche['from'], dateProche['to'])}'
+                                      : 'Aucune date proche actuellement',
+                                      style: const TextStyle(
+                                          color: Colors.white)),
                                     side: BorderSide(color: color),
                                     backgroundColor: color,
                                   ),
@@ -277,9 +250,9 @@ class _EvenementState extends State<Evenement> {
                                     ),
                                   ),
                                   TextSpan(
-                                    text:
-                                        '${widget.event.speaker.join(', ')}.', // Reste du texte
-                                    // Aucun style supplémentaire n'est nécessaire si vous voulez le style par défaut défini ci-dessus
+                                    text: widget.event.speaker.isNotEmpty
+                                        ? '${widget.event.speaker.join(', ')}.'
+                                        : 'Intervenants non spécifiés.', 
                                   ),
                                 ],
                               ),
