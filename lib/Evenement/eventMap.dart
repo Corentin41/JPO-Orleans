@@ -130,8 +130,23 @@ class _EventMapState extends State<EventMap> {
                   child: const Icon(Icons.directions_walk_outlined,
                       color: Colors.white),
                   onPressed: () async {
-                    await Geolocator.checkPermission();
-                    await Geolocator.requestPermission();
+                    LocationPermission permission = await Geolocator.checkPermission();
+                    if (permission == LocationPermission.denied) {
+                      permission = await Geolocator.requestPermission();
+                    }
+
+                    if (permission == LocationPermission.deniedForever) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          backgroundColor: AppColors.bleuOrleans,
+                          content: Text('Veuillez activer les services de localisation pour utiliser la carte',
+                            style: TextStyle(color: Colors.white),
+                          ),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                      permission = await Geolocator.requestPermission();
+                    }
 
                     Position position = await Geolocator.getCurrentPosition(
                         desiredAccuracy: LocationAccuracy.low);
