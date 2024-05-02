@@ -47,10 +47,20 @@ dependencies:
   provider: ^6.1.2
   geolocator: ^7.6.2
   http: ^1.0.0
+  flutter_launcher_icons: ^0.13.1 # Logo de l'app
+  flutter_local_notifications: ^13.0.0 # Notifications
+  timezone: ^0.9.3 # Récupérer l'heure du téléphone pour programmer les notifs
+  rxdart: ^0.27.7 # Pouvoir cliquer sur une notif
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+# Logo de l'application
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/logo/JPOUO.jpg"
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
