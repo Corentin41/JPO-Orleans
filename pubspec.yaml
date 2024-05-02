@@ -45,6 +45,8 @@ dependencies:
   flutter_map: ^6.1.0
   latlong2: ^0.9.0
   provider: ^6.1.2
+  geolocator: ^7.6.2
+  http: ^1.0.0
   flutter_launcher_icons: ^0.13.1 # Logo de l'app
   flutter_local_notifications: ^13.0.0 # Notifications
   timezone: ^0.9.3 # Récupérer l'heure du téléphone pour programmer les notifs

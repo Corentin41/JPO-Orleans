@@ -60,6 +60,26 @@ class UtilsFunctions {
     return newFormat;
   }
 
+  static Map<dynamic, dynamic>? trouverDateLaPlusProche(List<dynamic> plagesDeDates) {
+    DateTime maintenant = DateTime.now();
+    Map<dynamic, dynamic>? dateLaPlusProche = null;
+
+    for (var plage in plagesDeDates) {
+      DateTime debut = DateTime.parse(plage['from']);
+      DateTime fin = DateTime.parse(plage['to']);
+
+      if (fin.isAfter(maintenant)) {
+        // Si la date de fin de la plage est après aujourd'hui,
+        // vérifiez si elle est plus proche que la date la plus proche précédente
+        if (dateLaPlusProche == null || fin.isBefore(DateTime.parse(dateLaPlusProche['to']))) {
+          dateLaPlusProche = plage;
+        }
+      }
+    }
+
+    return dateLaPlusProche;
+  }
+
   // retourne la couleur donnée dans le json
   static Color getColorFromJson(String colorString) {
     String valueString = colorString.split('#')[1]; // Remove the # symbol
