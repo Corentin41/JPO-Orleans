@@ -22,6 +22,14 @@ class ComposanteMap extends StatefulWidget {
 }
 
 class _ComposanteMapState extends State<ComposanteMap> {
+
+  @override
+  void initState() {
+    // Vérifier la connexion Internet pour charger la map
+    UtilsFunctions.checkInternet(context);
+    super.initState();
+  }
+
   @override
   Widget build(BuildContext context) {
     final List<EventModel> events = UtilsFunctions.getEventsFromComposante(
@@ -61,6 +69,11 @@ class _ComposanteMapState extends State<ComposanteMap> {
                               UtilsFunctions.getMoyLng(events, widget.jsonData)
                           ),
                           initialZoom: 7,
+                          // Désactiver la rotation de la map lors du zoom
+                          interactionOptions: const InteractionOptions(
+                            enableMultiFingerGestureRace: true,
+                            flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                          ),
                         ),
                         children: [
                           TileLayer(

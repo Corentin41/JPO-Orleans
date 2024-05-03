@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:html2md/html2md.dart' as html2md;
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'Design/app_colors.dart';
@@ -458,5 +459,30 @@ class UtilsFunctions {
     }
 
     return events;
+  }
+
+  // Fonction permettant de vérifier si l'utilisateur a une connexion internet afin d'afficher la map
+  static checkInternet(context) async {
+    bool result = await InternetConnectionChecker().hasConnection;
+    if(result != true) {
+      return ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          backgroundColor: AppColors.rougeEtat,
+
+          content: Row(
+            children: [
+              const Icon(Icons.info, color: Colors.white),
+              const SizedBox(width: 5),
+              Flexible(
+                child: Text('Veuillez vérifier votre connexion Internet pour afficher la carte',
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+            ],
+          ),
+          duration: Duration(seconds: 5),
+        ),
+      );
+    }
   }
 }

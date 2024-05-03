@@ -51,6 +51,7 @@ dependencies:
   flutter_local_notifications: ^13.0.0 # Notifications
   timezone: ^0.9.3 # Récupérer l'heure du téléphone pour programmer les notifs
   rxdart: ^0.27.7 # Pouvoir cliquer sur une notif
+  internet_connection_checker: ^1.0.0+1 # Vérifier si l'utilisateur a accès à Internet pour la map
 
 dev_dependencies:
   flutter_test:

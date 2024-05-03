@@ -2,6 +2,7 @@ import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:latlong2/latlong.dart';
 import '../Models/eventModel.dart';
 import 'package:geolocator/geolocator.dart';
@@ -32,6 +33,13 @@ class _EventMapState extends State<EventMap> {
   List<LatLng> routpoints = [];
 
   bool routing = false;
+
+  @override
+  void initState() {
+    // Vérifier la connexion Internet pour charger la map
+    UtilsFunctions.checkInternet(context);
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -184,7 +192,11 @@ class _EventMapState extends State<EventMap> {
                 padding: const EdgeInsets.only(top: 20),
                 child: FlutterMap(
                     options: MapOptions(
-                      interactiveFlags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                      // Désactiver la rotation de la map lors du zoom
+                      interactionOptions: const InteractionOptions(
+                        enableMultiFingerGestureRace: true,
+                        flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                      ),
                       initialCenter: LatLng(
                           (routing)
                               ? my_lati
