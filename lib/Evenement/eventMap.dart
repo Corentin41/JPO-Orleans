@@ -10,7 +10,6 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:app_jpo_orleans/Design/app_colors.dart';
 
-
 // Page listant tous les événements d'une composante
 class EventMap extends StatefulWidget {
   final ComposanteModel composante;
@@ -33,6 +32,8 @@ class _EventMapState extends State<EventMap> {
   List<LatLng> routpoints = [];
 
   bool routing = false;
+  bool voiture = false;
+  bool marche = false;
 
   @override
   void initState() {
@@ -60,7 +61,8 @@ class _EventMapState extends State<EventMap> {
                     child: Text(
                       'Lieu : ',
                       style: TextStyle(
-                          fontWeight: FontWeight.bold,
+                          fontSize: 16.0,
+                          fontWeight: FontWeight.w900,
                           color: UtilsFunctions.getColorFromJson(
                               widget.composante.color)),
                       overflow: TextOverflow
@@ -77,13 +79,25 @@ class _EventMapState extends State<EventMap> {
                 ],
               ),
               Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                Flexible(
+                  child: Text(
+                    'En voiture ou à pied ? ',
+                    style: TextStyle(
+                        fontSize: 16.0,
+                        fontWeight: FontWeight.w900,
+                        color: UtilsFunctions.getColorFromJson(
+                            widget.composante.color)),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 FloatingActionButton(
                   backgroundColor:
-                      UtilsFunctions.getColorFromJson(widget.composante.color),
+                      voiture ? UtilsFunctions.getColorFromJson(widget.composante.color) : Colors.grey,
                   mini: true,
                   child: const Icon(Icons.directions_car, color: Colors.white),
                   onPressed: () async {
-                    LocationPermission permission = await Geolocator.checkPermission();
+                    LocationPermission permission =
+                        await Geolocator.checkPermission();
                     if (permission == LocationPermission.denied) {
                       permission = await Geolocator.requestPermission();
                     }
@@ -92,7 +106,8 @@ class _EventMapState extends State<EventMap> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           backgroundColor: AppColors.bleuOrleans,
-                          content: Text('Veuillez activer les services de localisation pour utiliser la carte',
+                          content: Text(
+                            'Veuillez activer les services de localisation pour utiliser la carte',
                             style: TextStyle(color: Colors.white),
                           ),
                           duration: Duration(seconds: 2),
@@ -128,17 +143,20 @@ class _EventMapState extends State<EventMap> {
                         routpoints.add(LatLng(lat, long));
                       }
                       routing = true;
+                      voiture = true;
+                      marche = false;
                     });
                   },
                 ),
                 FloatingActionButton(
                   backgroundColor:
-                      UtilsFunctions.getColorFromJson(widget.composante.color),
+                      marche ? UtilsFunctions.getColorFromJson(widget.composante.color) : Colors.grey,
                   mini: true,
                   child: const Icon(Icons.directions_walk_outlined,
                       color: Colors.white),
                   onPressed: () async {
-                    LocationPermission permission = await Geolocator.checkPermission();
+                    LocationPermission permission =
+                        await Geolocator.checkPermission();
                     if (permission == LocationPermission.denied) {
                       permission = await Geolocator.requestPermission();
                     }
@@ -147,7 +165,8 @@ class _EventMapState extends State<EventMap> {
                       ScaffoldMessenger.of(context).showSnackBar(
                         const SnackBar(
                           backgroundColor: AppColors.bleuOrleans,
-                          content: Text('Veuillez activer les services de localisation pour utiliser la carte',
+                          content: Text(
+                            'Veuillez activer les services de localisation pour utiliser la carte',
                             style: TextStyle(color: Colors.white),
                           ),
                           duration: Duration(seconds: 2),
@@ -183,6 +202,8 @@ class _EventMapState extends State<EventMap> {
                         routpoints.add(LatLng(lat, long));
                       }
                       routing = true;
+                      voiture = false;
+                      marche = true;
                     });
                   },
                 )
