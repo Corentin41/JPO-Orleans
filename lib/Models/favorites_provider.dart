@@ -57,7 +57,7 @@ class FavoritesProvider extends ChangeNotifier {
               notifID: notifID,
               eventID: event.id.toString(),
               title: event.title,
-              body: 'Un évènement va bientôt commencer',
+              body: 'L\'événement va bientôt commencer',
               payLoad: event.id.toString(),
               scheduledNotificationDateTime: dateTime
             );

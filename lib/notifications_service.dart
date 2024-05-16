@@ -41,6 +41,13 @@ class NotificationService {
     );
 
     /// Pour rendre les notifications cliquables
+    // Si l'application a été fermée
+    final NotificationAppLaunchDetails? notificationAppLaunchDetails = await notificationsPlugin.getNotificationAppLaunchDetails();
+    if (notificationAppLaunchDetails != null && notificationAppLaunchDetails.didNotificationLaunchApp) {
+      // Ajouter dans la réponse le payload (eventID pour rediriger vers la page de l'évent)
+      onClickNotification.add(notificationAppLaunchDetails.notificationResponse!.payload.toString());
+    }
+    // Sinon
     await flutterLocalNotificationsPlugin.initialize(
       initializationSettings,
       onDidReceiveNotificationResponse: (NotificationResponse notificationResponse) async {
