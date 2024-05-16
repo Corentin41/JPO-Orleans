@@ -87,6 +87,7 @@ class _ComposanteMapState extends State<ComposanteMap> {
                                       elem.key,
                                       elem.value,
                                       widget.color,
+                                      widget.composante.id.toString(),
                                       context,
                                       widget.jsonData
                                   ),

@@ -139,13 +139,15 @@ class UtilsFunctions {
   }
 
   // retourne tous les événements qui ont les mêmes coords x,y
-  static List<EventModel> getEventsWithSameCoords(List<double> coords, Map<String, dynamic> jsonData) {
+  static List<EventModel> getEventsWithSameCoords(List<double> coords, String idComposante, Map<String, dynamic> jsonData) {
     List<EventModel> allEvents = parseListOfEvents(jsonData);
     List<EventModel> res = [];
     for (EventModel e in allEvents) {
-      if (getLat(e, jsonData) == coords[0] && getLng(e, jsonData) == coords[1]) {
-        res.add(e);
-      }
+      // si l'event est dans la composante actuelle
+      if (e.composante.compareTo(idComposante) == 0)
+        // ET si il a les memes coords
+        if (getLat(e, jsonData) == coords[0] && getLng(e, jsonData) == coords[1])
+          res.add(e);
     }
     return res;
   }
@@ -153,14 +155,14 @@ class UtilsFunctions {
   // créé un marker d'une certaine couleur et à une certaine coord avec un nombre
   // correspondant au nombre d'events situés à cet emplacement
   static Marker createMarkerFromCoordinates(
-      List<double> coords, int number, Color color, BuildContext context, Map<String, dynamic> jsonData) {
+      List<double> coords, int number, Color color, String idComposante, BuildContext context, Map<String, dynamic> jsonData) {
     return Marker(
       point: LatLng(coords[0], coords[1]),
       child: GestureDetector(
         onTap: () => showDialog(
             context: context,
             builder: (BuildContext context) {
-              return DialogDetailEvent(color: color, coords: coords, nbEvents: number, jsonData: jsonData);
+              return DialogDetailEvent(color: color, coords: coords, nbEvents: number, idComposante: idComposante, jsonData: jsonData);
             }),
         child: Stack(
           children: [

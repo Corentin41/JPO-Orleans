@@ -1,16 +1,13 @@
-import 'dart:ui';
-
 import 'package:app_jpo_orleans/Evenement/event.dart';
-import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 class DialogDetailEvent extends StatefulWidget {
   final Color color;
   final List<double> coords;
   final int nbEvents;
+  final String idComposante;
   final Map<String, dynamic> jsonData;
 
   const DialogDetailEvent(
@@ -18,6 +15,7 @@ class DialogDetailEvent extends StatefulWidget {
       required this.color,
       required this.coords,
       required this.nbEvents,
+      required this.idComposante,
       required this.jsonData});
 
   @override
@@ -29,7 +27,7 @@ class _DialogDetailEventState extends State<DialogDetailEvent> {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final maxDialogHeight = 2 * screenHeight / 3; // Limite la taille du dialog en hauteur
-    List<EventModel> events = UtilsFunctions.getEventsWithSameCoords(widget.coords, widget.jsonData);
+    List<EventModel> events = UtilsFunctions.getEventsWithSameCoords(widget.coords, widget.idComposante, widget.jsonData);
     return Dialog(
       shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(10.0))),
