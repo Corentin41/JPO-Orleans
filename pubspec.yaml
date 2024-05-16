@@ -52,6 +52,8 @@ dependencies:
   timezone: ^0.9.3 # Récupérer l'heure du téléphone pour programmer les notifs
   rxdart: ^0.27.7 # Pouvoir cliquer sur une notif
   internet_connection_checker: ^1.0.0+1 # Vérifier si l'utilisateur a accès à Internet pour la map
+  settings_ui: ^2.0.2 # Page de settings
+  package_info_plus: ^8.0.0 # Récupérer les informations de l'applications (version, name)
 
 dev_dependencies:
   flutter_test:
