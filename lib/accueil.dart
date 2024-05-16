@@ -1,5 +1,6 @@
 import 'package:app_jpo_orleans/Models/composanteModel.dart';
 import 'package:app_jpo_orleans/Models/eventModel.dart';
+import 'package:app_jpo_orleans/Settings/settings_main.dart';
 import 'package:app_jpo_orleans/searchpage.dart';
 import 'package:app_jpo_orleans/utilsFunctions.dart';
 import 'package:flutter/material.dart';
@@ -47,8 +48,7 @@ class _AccueilScreenState extends State<AccueilScreen> {
                 height: 140,
                 width: double.maxFinite, // Prend toute la largeur de l'écran
                 padding: const EdgeInsets.all(8.0),
-                margin:
-                    const EdgeInsets.only(left: 10.0, right: 10.0, top: 20.0),
+                margin: const EdgeInsets.only(left: 10.0, right: 10.0, top: 50.0),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -61,7 +61,8 @@ class _AccueilScreenState extends State<AccueilScreen> {
                       right : screenSize.width * 0.02, // 2% de la droite de l'écran
                       child: IconButton(
                         onPressed: () {
-                          // todo
+                          // Rediriger vers la page des Settings
+                          Navigator.of(context).push(MaterialPageRoute(builder: (context) => SettingsMain()));
                         },
                         icon: Icon(
                             Icons.settings,
