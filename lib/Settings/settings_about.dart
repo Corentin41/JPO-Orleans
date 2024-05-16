@@ -40,11 +40,11 @@ class SettingsAbout extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   child: Text(
-                    'L’application a été développée par : \n'
-                        '• Corentin MANCHET \n'
-                        '• Corentin RIO \n'
-                        '• Bilal ESSALAK ELOURRAK \n'
-                        '• Redwan OMAR \n'
+                    'L’application a été développée par :\n'
+                        '• Corentin MANCHET\n'
+                        '• Corentin RIO\n'
+                        '• Bilal ESSALAK ELOURRAK\n'
+                        '• Redwan OMARI\n'
                   ),
                 ),
               ],
