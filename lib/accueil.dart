@@ -28,6 +28,8 @@ class _AccueilScreenState extends State<AccueilScreen> {
   Widget build(BuildContext context) {
     List<ComposanteModel> composants = UtilsFunctions.parseListOfComposants(widget.jsonData); // Récupérer les composants du JSON
     List<EventModel> events = UtilsFunctions.parseListOfEvents(widget.jsonData); // Récupérer les événements du JSON
+    // Obtenir les dimensions de l'écran
+    final Size screenSize = MediaQuery.of(context).size;
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
@@ -47,7 +49,29 @@ class _AccueilScreenState extends State<AccueilScreen> {
                 padding: const EdgeInsets.all(8.0),
                 margin:
                     const EdgeInsets.only(left: 10.0, right: 10.0, top: 20.0),
-                child: Image.asset('assets/images/logo_univ_orleans.png'),
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Image.asset(
+                        'assets/images/logo_univ_orleans.png',
+                      fit: BoxFit.fill,
+                    ),
+                    Positioned(
+                      top : screenSize.height * 0.02, // 2% du haut de l'écran
+                      right : screenSize.width * 0.02, // 2% de la droite de l'écran
+                      child: IconButton(
+                        onPressed: () {
+                          // todo
+                        },
+                        icon: Icon(
+                            Icons.settings,
+                            color: AppColors.bleuOrleans,
+                            size: 30,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
           
           
